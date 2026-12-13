@@ -1,0 +1,81 @@
+---
+import { Image } from "astro:assets";
+import { TagChip } from "@jogo/components/tag-chip";
+import { date, displayTags, type Article } from "@jogo/lib/blog";
+interface Props {
+  post: Article;
+  hero?: boolean;
+}
+const { post, hero = false } = Astro.props;
+const { title, lead, mainImage, mainImageAlt, slug } = post.data;
+---
+
+<a href={"/post/" + slug} class="group block">
+  <article
+    class={
+      hero
+        ? "relative aspect-[4/3] overflow-hidden rounded-xl md:aspect-video"
+        : "flex flex-col gap-3"
+    }
+  >
+    <div
+      class={
+        hero ? "absolute inset-0" : "aspect-video overflow-hidden rounded-lg"
+      }
+    >
+      <Image
+        src={mainImage}
+        alt={mainImageAlt || title}
+        widths={[360, 720, 1120, 1600]}
+        sizes={
+          hero
+            ? "(min-width:1152px) 1120px,100vw"
+            : "(min-width:1024px) 360px,(min-width:768px) 50vw,100vw"
+        }
+        priority={hero}
+        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+    </div>
+    {hero && (
+      <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent" />
+    )}
+    <div
+      class={
+        hero
+          ? "absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4 text-white md:gap-3 md:p-8"
+          : "contents"
+      }
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        {displayTags(post).map((tag, i) => (
+          <TagChip
+            name={tag.name}
+            variant={i === 0 ? "primary" : hero ? "overlay" : "muted"}
+          />
+        ))}
+        {!hero && (
+          <span class="text-xs text-muted-foreground">{date(post)}</span>
+        )}
+      </div>
+      <h2
+        class={
+          hero
+            ? "font-display text-2xl font-extrabold leading-tight sm:text-3xl md:max-w-3xl md:text-4xl lg:text-5xl"
+            : "font-display text-lg font-bold leading-snug md:text-xl"
+        }
+      >
+        <span class:list={[!hero && "headline-underline"]}>{title}</span>
+      </h2>
+      <p
+        class={
+          hero
+            ? "hidden text-white/80 md:line-clamp-2 md:max-w-2xl"
+            : "line-clamp-2 text-sm text-muted-foreground"
+        }
+      >
+        {lead}
+      </p>
+      {hero && <span class="text-xs text-white/70">{date(post)}</span>}
+    </div>
+  </article>
+</a>

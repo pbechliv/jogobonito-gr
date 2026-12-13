@@ -1,15 +1,8 @@
-"use client";
-
-import { Tag } from "@jogo/definitions";
+import type { Tag } from "@jogo/lib/sort-tags";
 import { sortAndPartitionTags } from "@jogo/lib/sort-tags";
 import { ChevronDown } from "lucide-react";
-import Link from "next/link";
 import { useMemo, useState } from "react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "./ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 
 interface TagsBarProps {
   tags: Tag[];
@@ -21,7 +14,7 @@ export const TagsBar = (props: TagsBarProps) => {
 
   const { mainTags, secondaryTags } = useMemo(
     () => sortAndPartitionTags(props.tags),
-    [props.tags]
+    [props.tags],
   );
 
   if (mainTags.length === 0 && secondaryTags.length === 0) return null;
@@ -33,9 +26,13 @@ export const TagsBar = (props: TagsBarProps) => {
     <div className={props.className}>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
         {mainTags.map((tag) => (
-          <Link key={tag.slug} href={`/tag/${tag.slug}/1`} className={linkClassName}>
+          <a
+            key={tag.slug}
+            href={`/tag/${tag.slug}/1`}
+            className={linkClassName}
+          >
             {tag.name}
-          </Link>
+          </a>
         ))}
 
         {secondaryTags.length > 0 && (
@@ -65,14 +62,14 @@ export const TagsBar = (props: TagsBarProps) => {
             >
               <div className="grid grid-cols-2 gap-1 text-base">
                 {secondaryTags.map((tag) => (
-                  <Link
+                  <a
                     key={tag.slug}
                     href={`/tag/${tag.slug}/1`}
                     className="block rounded-lg px-3 py-2 hover:bg-accent hover:underline decoration-primary underline-offset-4"
                     onClick={() => setIsSecondaryOpen(false)}
                   >
                     {tag.name}
-                  </Link>
+                  </a>
                 ))}
               </div>
             </PopoverContent>

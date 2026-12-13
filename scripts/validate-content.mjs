@@ -12,7 +12,7 @@ const types = {
   gif: "gif",
   png: "png",
 };
-const images = new Set();
+const images = new Map();
 for (const name of readdirSync(media.input)) {
   const path = media.input + "/" + name;
   const file = lstatSync(path);
@@ -21,12 +21,14 @@ for (const name of readdirSync(media.input)) {
     throw Error("Unsupported or oversized image: " + path);
   if (images.has(name.toLowerCase()))
     throw Error("Duplicate image name: " + path);
-  images.add(name.toLowerCase());
+  images.set(name.toLowerCase(), name);
   const metadata = await sharp(path).metadata();
   if (metadata.format !== types[ext])
     throw Error("Image extension mismatch: " + path);
 }
-for (const collection of config.content) {
+const tagSlugs = new Set();
+for (const type of ["tags", "posts"]) {
+  const collection = config.content.find((c) => c.name === type);
   const pattern = new RegExp(
     collection.fields.find((f) => f.name === "slug").pattern,
   );
@@ -46,7 +48,23 @@ for (const collection of config.content) {
     )
       throw Error("Invalid or duplicate slug: " + path);
     slugs.add(data.slug);
-    if (!isPost) continue;
+    if (!isPost) {
+      tagSlugs.add(data.slug);
+      continue;
+    }
+    const date = data.publishedDate;
+    if (
+      typeof date !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !Number.isFinite(Date.parse(date)) ||
+      new Date(date).toISOString().slice(0, 10) !== date
+    )
+      throw Error("Invalid publication date: " + path);
+    if (
+      !Array.isArray(data.tags) ||
+      data.tags.some((slug) => !tagSlugs.has(slug))
+    )
+      throw Error("Unknown tag: " + path);
     if (/&(?:amp;)*#(?:x20|32);/i.test(raw)) {
       throw Error(
         "Encoded space in article. Replace it with a normal space: " + path,
@@ -62,7 +80,7 @@ for (const collection of config.content) {
     if (
       !cover ||
       data.mainImage !== media.output + "/" + cover ||
-      !images.has(cover.toLowerCase())
+      images.get(cover.toLowerCase()) !== cover
     )
       throw Error("Invalid cover: " + path);
   }

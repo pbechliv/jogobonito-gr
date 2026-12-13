@@ -1,6 +1,5 @@
-import { Tag } from "@jogo/definitions";
+import type { Tag } from "@jogo/lib/sort-tags";
 import { sortAndPartitionTags } from "@jogo/lib/sort-tags";
-import Link from "next/link";
 import { Logo } from "./logo";
 import { SocialLinks } from "./social-links";
 
@@ -17,9 +16,9 @@ export const Footer = (props: FooterProps) => {
       <div className="bg-muted dark:bg-card">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-8 text-center md:grid md:grid-cols-3 md:items-start md:gap-8 md:text-left">
           <div className="flex flex-col items-center gap-3 md:items-start">
-            <Link href="/" aria-label="Αρχική σελίδα">
+            <a href="/" aria-label="Αρχική σελίδα">
               <Logo className="h-6 w-auto text-foreground" />
-            </Link>
+            </a>
             <p className="text-sm text-muted-foreground">
               Το όμορφο παιχνίδι, μέσα και έξω από τους αγωνιστικούς χώρους.
             </p>
@@ -30,13 +29,13 @@ export const Footer = (props: FooterProps) => {
             className="flex flex-wrap justify-center gap-x-4 gap-y-2 md:justify-start"
           >
             {mainTags.map((tag) => (
-              <Link
+              <a
                 key={tag.slug}
                 href={`/tag/${tag.slug}/1`}
                 className="text-sm hover:text-secondary hover:underline decoration-primary decoration-2 underline-offset-4"
               >
                 {tag.name}
-              </Link>
+              </a>
             ))}
           </nav>
 

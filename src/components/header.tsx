@@ -1,7 +1,4 @@
-"use client";
-
-import { Tag } from "@jogo/definitions";
-import Link from "next/link";
+import type { Tag } from "@jogo/lib/sort-tags";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "./logo";
 import { NavDialog } from "./nav-dialog";
@@ -10,7 +7,6 @@ import { ThemeToggle } from "./theme-toggle";
 
 interface HeaderProps {
   tags: Tag[];
-  onThemeChange?: (theme: string) => void;
 }
 
 export const Header = (props: HeaderProps) => {
@@ -35,9 +31,9 @@ export const Header = (props: HeaderProps) => {
         className="group sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur transition-shadow duration-200 data-[scrolled]:shadow-md"
       >
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 transition-[height] duration-200 md:h-16 md:group-data-[scrolled]:h-14">
-          <Link href="/" aria-label="Αρχική σελίδα" className="shrink-0">
+          <a href="/" aria-label="Αρχική σελίδα" className="shrink-0">
             <Logo className="h-6 w-auto text-foreground transition-[height] duration-200 md:h-8 md:group-data-[scrolled]:h-7" />
-          </Link>
+          </a>
 
           <TagsBar
             tags={props.tags}
@@ -45,7 +41,7 @@ export const Header = (props: HeaderProps) => {
           />
 
           <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
-            <ThemeToggle onThemeChange={props.onThemeChange} />
+            <ThemeToggle />
             <NavDialog tags={props.tags} className="md:hidden" />
           </div>
         </div>

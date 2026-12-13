@@ -1,0 +1,118 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
+import { stringify } from "yaml";
+import { readingTime } from "../src/lib/reading-time.ts";
+import { validateMarkdown } from "../src/lib/markdown.mjs";
+import { checkLink } from "./site-checks.mjs";
+
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), "jogo-content-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const posts = join(root, "src/content/posts");
+  const tags = join(root, "src/content/tags");
+  const images = join(root, "src/assets/images/posts");
+  for (const dir of [posts, tags, images]) mkdirSync(dir, { recursive: true });
+  copyFileSync(".pages.yml", join(root, ".pages.yml"));
+  copyFileSync("public/nectarios.jpeg", join(images, "cover.jpeg"));
+  writeFileSync(
+    join(tags, "sport.json"),
+    JSON.stringify({ name: "Σπορ", slug: "sport", isMain: true }),
+  );
+  const article = (file, fields = {}) => {
+    const data = {
+      title: "Άρθρο",
+      slug: "post",
+      lead: "Κείμενο",
+      publishedDate: "2024-02-29",
+      tags: ["sport"],
+      mainImage: "../../assets/images/posts/cover.jpeg",
+      ...fields,
+    };
+    writeFileSync(
+      join(posts, file),
+      "---\n" + stringify(data) + "---\nΚείμενο\n",
+    );
+  };
+  article("post.md");
+  const run = () =>
+    spawnSync(process.execPath, [resolve("scripts/validate-content.mjs")], {
+      cwd: root,
+      encoding: "utf8",
+    });
+  return { article, run };
+}
+
+test("valid publication date, tag and local cover", (t) => {
+  const result = fixture(t).run();
+  assert.equal(result.status, 0, result.stderr);
+});
+for (const [label, file, fields, message] of [
+  ["duplicate slug", "duplicate.md", {}, /duplicate slug/],
+  [
+    "invalid date",
+    "post.md",
+    { publishedDate: "2025-02-29" },
+    /Invalid publication date/,
+  ],
+  ["unknown tag", "post.md", { tags: ["missing"] }, /Unknown tag/],
+  [
+    "missing cover",
+    "post.md",
+    { mainImage: "../../assets/images/posts/missing.jpeg" },
+    /Invalid cover/,
+  ],
+]) {
+  test("reject " + label, (t) => {
+    const { article, run } = fixture(t);
+    article(file, fields);
+    const result = run();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, message);
+  });
+}
+test("internal links resolve to generated routes regardless of query strings", () => {
+  const routes = new Set(["/", "/tag/sport/1"]);
+  checkLink("/tag/sport/1?ref=post", "/", routes);
+  assert.throws(
+    () => checkLink("/post/missing", "/", routes),
+    /Broken internal link/,
+  );
+  assert.throws(
+    () => checkLink("https://jogobonito.gr/post/missing", "/", routes),
+    /Broken internal link/,
+  );
+});
+
+test("Greek reading time counts the lead and skips embedded media", () => {
+  const file = { data: { astro: { frontmatter: {} } } };
+  validateMarkdown()(
+    {
+      type: "root",
+      children: [
+        { type: "text", value: "λέξη ".repeat(299) },
+        {
+          type: "link",
+          url: "https://youtu.be/sx97LGqGap8",
+          children: [{ type: "text", value: "YouTube" }],
+        },
+      ],
+    },
+    file,
+  );
+  assert.equal(file.data.astro.frontmatter.words, 299);
+  assert.equal(readingTime(0, ""), "1 λεπτό ανάγνωσης");
+  assert.equal(
+    readingTime(file.data.astro.frontmatter.words, "Εισαγωγή"),
+    "2 λεπτά ανάγνωσης",
+  );
+});

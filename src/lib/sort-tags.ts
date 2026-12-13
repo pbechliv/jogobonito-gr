@@ -1,4 +1,6 @@
-import type { Tag } from "@jogo/definitions";
+import type { CollectionEntry } from "astro:content";
+
+export type Tag = CollectionEntry<"tags">["data"];
 
 const mainOrder = ["afieromata", "podosfairo", "mpasket", "alla-spor"];
 const rank = new Map(mainOrder.map((slug, index) => [slug, index]));
