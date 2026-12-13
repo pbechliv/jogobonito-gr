@@ -2,7 +2,7 @@
 import Layout from "./Layout.astro";
 import Card from "./Card.astro";
 import { archive, tags } from "@jogo/lib/blog";
-import { Pagination } from "./pagination";
+import Pagination from "./Pagination.astro";
 type Props = ReturnType<typeof archive>[number] & { slug?: string };
 const { posts, total, page, slug } = Astro.props;
 const tag = tags.find((t) => t.slug === slug);

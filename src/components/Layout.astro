@@ -2,8 +2,8 @@
 import "@fontsource-variable/inter";
 import "@fontsource-variable/roboto-condensed";
 import "../styles/globals.css";
-import { Header } from "./header";
-import { Footer } from "@jogo/components/footer";
+import Header from "./Header.astro";
+import Footer from "./Footer.astro";
 import { tags } from "@jogo/lib/blog";
 interface Props {
   title?: string;
@@ -126,7 +126,12 @@ const canonical = new URL(
   </head>
   <body class="font-sans">
     <div class="flex min-h-screen flex-col">
-      <Header tags={tags} activeTag={Astro.url.pathname.startsWith("/tag/") ? Astro.params.slug : undefined} client:load />
+      <Header
+        tags={tags}
+        activeTag={
+          Astro.url.pathname.startsWith("/tag/") ? Astro.params.slug : undefined
+        }
+      />
       <main class="mx-auto w-full max-w-[79rem] lg:px-8 flex-1 px-4 pt-6 pb-10">
         <slot />
       </main>

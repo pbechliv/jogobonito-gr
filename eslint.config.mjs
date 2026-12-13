@@ -10,7 +10,7 @@ export default tseslint.config(
       "playwright-report/**",
     ],
   },
-  { files: ["**/*.ts", "**/*.tsx"], extends: tseslint.configs.recommended },
+  { files: ["**/*.ts"], extends: tseslint.configs.recommended },
   ...astro.configs.recommended,
   {
     files: ["**/*.astro"],

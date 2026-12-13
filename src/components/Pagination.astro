@@ -1,0 +1,101 @@
+---
+import { PAGE_SIZE } from "@jogo/lib/page-size";
+import { ChevronLeft, ChevronRight } from "@lucide/astro";
+interface Props {
+  totalPosts: number;
+  page: number;
+  slug?: string;
+}
+const getVisibleItems = (
+  totalItems: number,
+  currentPage: number,
+): (number | null)[] => {
+  const totalPages = Math.ceil(totalItems / PAGE_SIZE);
+  if (totalPages <= 1) return [1];
+
+  const windowSize = 5;
+  let windowStart = Math.max(1, currentPage - Math.floor(windowSize / 2));
+  const windowEnd = Math.min(totalPages, windowStart + windowSize - 1);
+  windowStart = Math.max(1, windowEnd - windowSize + 1);
+
+  const items: (number | null)[] = [];
+
+  if (windowStart > 1) {
+    items.push(1);
+    if (windowStart > 2) items.push(null);
+  }
+
+  for (let i = windowStart; i <= windowEnd; i++) {
+    items.push(i);
+  }
+
+  if (windowEnd < totalPages) {
+    if (windowEnd < totalPages - 1) items.push(null);
+    items.push(totalPages);
+  }
+
+  return items;
+};
+
+const { slug, page, totalPosts } = Astro.props;
+const totalPages = Math.ceil(totalPosts / PAGE_SIZE);
+const items = [
+  "previous",
+  ...getVisibleItems(totalPosts, page),
+  "next",
+] as const;
+const buildUri = (p: number) =>
+  slug ? `/tag/${slug}/${p}` : p === 1 ? "/" : `/page/${p}`;
+---
+
+{totalPages > 1 && (
+  <nav
+    aria-label="Πλοήγηση σελίδων"
+    class="flex flex-wrap gap-2 w-full justify-center items-center"
+  >
+    {items.map((item) => {
+      if (item === null)
+        return (
+          <span class="hidden sm:block size-11 text-center leading-11 text-muted-foreground select-none">
+            ...
+          </span>
+        );
+      const target =
+        item === "previous" ? page - 1 : item === "next" ? page + 1 : item;
+      const disabled = target < 1 || target > totalPages;
+      const Tag = disabled ? "span" : "a";
+      return (
+        <Tag
+          href={disabled ? undefined : buildUri(target)}
+          aria-current={target === page ? "page" : undefined}
+          aria-label={
+            disabled
+              ? undefined
+              : item === "previous"
+                ? "Προηγούμενη σελίδα"
+                : item === "next"
+                  ? "Επόμενη σελίδα"
+                  : `Σελίδα ${target}`
+          }
+          class:list={[
+            "size-11 items-center justify-center border rounded-md text-sm font-bold transition-colors",
+            Math.abs(target - page) > 1 ? "hidden sm:flex" : "flex",
+            target === page
+              ? "bg-primary border-transparent text-primary-foreground"
+              : disabled
+                ? "border-border/50 text-muted-foreground/40"
+                : "border-border text-foreground hover:bg-muted",
+          ]}
+        >
+          {item === "previous" ? (
+            <ChevronLeft size={16} />
+          ) : item === "next" ? (
+            <ChevronRight size={16} />
+          ) : (
+            item
+          )}
+        </Tag>
+      );
+    })}
+  </nav>
+)}

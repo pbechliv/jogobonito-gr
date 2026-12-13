@@ -1,0 +1,82 @@
+---
+import { X } from "@lucide/astro";
+import SearchField from "./SearchField.astro";
+---
+
+<dialog
+  id="archive-search"
+  aria-labelledby="archive-title"
+  class="m-0 w-full max-w-none max-h-[80dvh] bg-background text-foreground px-5 py-7 shadow-lg backdrop:bg-black/50"
+>
+  <div class="mx-auto flex min-h-0 w-full max-w-2xl flex-col gap-4">
+    <div class="flex items-center justify-between">
+      <h2 id="archive-title" class="font-display text-3xl font-bold">
+        Αναζήτηση στο αρχείο
+      </h2>
+      <form method="dialog">
+        <button aria-label="Κλείσιμο" class="cursor-pointer p-2">
+          <X />
+        </button>
+      </form>
+    </div>
+    <SearchField
+      label="Αναζήτηση άρθρων"
+      placeholder="Ομάδα, πρόσωπο ή θέμα"
+      autofocus
+    />
+    <p role="status" class="text-sm text-muted-foreground"></p>
+    <button hidden data-retry class="cursor-pointer">
+      Δοκιμάστε ξανά
+    </button>
+    <div data-results class="divide-y overflow-y-auto"></div>
+  </div>
+</dialog>
+<script>
+  import { indexEntries, search } from "@jogo/lib/search";
+  const dialog = document.querySelector<HTMLDialogElement>("#archive-search")!;
+  const input = dialog.querySelector("input")!;
+  const status = dialog.querySelector('[role="status"]')!;
+  const retry = dialog.querySelector<HTMLButtonElement>("[data-retry]")!;
+  const results = dialog.querySelector<HTMLElement>("[data-results]")!;
+  let index: ReturnType<typeof indexEntries> | undefined;
+  const render = () => {
+    if (!index) return;
+    const matches = search(index, input.value);
+    status.textContent = matches.length
+      ? `Αποτελέσματα (${matches.length})`
+      : "Δεν βρέθηκαν άρθρα.";
+    results.replaceChildren(
+      ...matches.map((entry) => {
+        const link = document.createElement("a");
+        link.href = "/post/" + entry.slug;
+        link.textContent = entry.title;
+        link.className =
+          "block p-3 font-display text-xl font-bold hover:bg-accent focus-visible:bg-accent";
+        return link;
+      }),
+    );
+    results.scrollTop = 0;
+  };
+  async function load() {
+    if (index || dialog.hasAttribute("aria-busy")) return;
+    dialog.setAttribute("aria-busy", "true");
+    retry.hidden = true;
+    status.textContent = "Φόρτωση…";
+    try {
+      const response = await fetch("/search.json");
+      if (!response.ok) throw Error();
+      index = indexEntries(await response.json());
+      render();
+    } catch {
+      status.textContent = "Η φόρτωση απέτυχε.";
+      retry.hidden = false;
+    } finally {
+      dialog.removeAttribute("aria-busy");
+    }
+  }
+  document
+    .querySelector('[aria-controls="archive-search"]')!
+    .addEventListener("click", load);
+  retry.addEventListener("click", load);
+  input.addEventListener("input", render);
+</script>

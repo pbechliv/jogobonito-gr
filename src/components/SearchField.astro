@@ -1,0 +1,40 @@
+---
+import { Search, X } from "@lucide/astro";
+interface Props {
+  label: string;
+  placeholder: string;
+  autofocus?: boolean;
+}
+const { label, placeholder, autofocus } = Astro.props;
+---
+
+<div
+  data-search-field
+  class="flex items-center gap-3 border-b-3 border-border text-muted-foreground focus-within:border-ring focus-within:text-ring"
+>
+  <Search size={20} class="shrink-0" />
+  <input
+    type="search"
+    aria-label={label}
+    {placeholder}
+    {autofocus}
+    class="peer min-w-0 flex-1 bg-transparent py-3 text-lg text-foreground caret-ring outline-hidden placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+  />
+  <button
+    type="button"
+    aria-label="Εκκαθάριση αναζήτησης"
+    class="peer-placeholder-shown:hidden grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+  >
+    <X size={18} />
+  </button>
+</div>
+<script>
+  for (const field of document.querySelectorAll("[data-search-field]")) {
+    const input = field.querySelector("input")!;
+    field.querySelector("button")!.addEventListener("click", () => {
+      input.value = "";
+      input.dispatchEvent(new Event("input"));
+      input.focus();
+    });
+  }
+</script>

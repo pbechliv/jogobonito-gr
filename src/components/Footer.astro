@@ -1,0 +1,44 @@
+---
+import { sortAndPartitionTags, type Tag } from "@jogo/lib/sort-tags";
+import Logo from "./Logo.astro";
+import SocialLinks from "./SocialLinks.astro";
+interface Props {
+  tags: Tag[];
+}
+const { mainTags } = sortAndPartitionTags(Astro.props.tags);
+---
+
+<footer class="mt-12">
+  <div class="h-1 bg-linear-to-r from-primary to-secondary" />
+  <div class="bg-muted dark:bg-card">
+    <div class="mx-auto flex max-w-[79rem] lg:px-8 flex-col items-center gap-6 px-4 py-8 text-center md:grid md:grid-cols-3 md:items-start md:gap-8 md:text-left">
+      <div class="flex flex-col items-center gap-3 md:items-start">
+        <a href="/" aria-label="Αρχική σελίδα">
+          <Logo class="h-6 w-auto text-foreground" />
+        </a>
+        <p class="text-sm text-muted-foreground">
+          Το όμορφο παιχνίδι, μέσα και έξω από τους αγωνιστικούς χώρους.
+        </p>
+      </div>
+
+      <nav
+        aria-label="Κατηγορίες"
+        class="flex flex-wrap justify-center gap-x-4 gap-y-2 md:justify-start"
+      >
+        {mainTags.map((tag) => (
+          <a
+            href={`/tag/${tag.slug}/1`}
+            class="text-sm hover:text-secondary hover:underline decoration-primary decoration-2 underline-offset-4"
+          >
+            {tag.name}
+          </a>
+        ))}
+      </nav>
+
+      <SocialLinks class="flex justify-center gap-6 md:justify-end" />
+    </div>
+    <div class="border-t border-border py-4 text-center text-xs text-muted-foreground">
+      © {new Date().getFullYear()} jogobonito.gr
+    </div>
+  </div>
+</footer>

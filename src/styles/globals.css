@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 @plugin '@tailwindcss/typography';
 
@@ -101,21 +99,44 @@
   }
 }
 
-
 .kicker {
-  display:inline-flex;
-  align-items:center;
-  gap:.65rem;
-  font:800 .91rem/1.1 var(--font-display);
-  letter-spacing:.04em;
-  text-transform:uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font: 800 0.91rem/1.1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .kicker::before {
-  content:"";
-  background:var(--primary);
-  width:.35rem;
-  height:.95rem;
-  transform:skewX(-20deg);
-  box-shadow:.45rem 0 var(--primary);
-  margin-right:.45rem;
+  content: "";
+  background: var(--primary);
+  width: 0.35rem;
+  height: 0.95rem;
+  transform: skewX(-20deg);
+  box-shadow: 0.45rem 0 var(--primary);
+  margin-right: 0.45rem;
+}
+
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    transition: translate 250ms ease-out;
+  }
+  @starting-style {
+    #mobile-nav[open] {
+      translate: 100% 0;
+    }
+    #archive-search[open] {
+      translate: 0 -100%;
+    }
+  }
+  [data-hover-menu]:has(:popover-open) button svg {
+    rotate: 180deg;
+  }
 }

@@ -1,0 +1,140 @@
+---
+import { ChevronRight, X } from "@lucide/astro";
+import type { Tag } from "@jogo/lib/sort-tags";
+import Logo from "./Logo.astro";
+import SocialLinks from "./SocialLinks.astro";
+import SearchField from "./SearchField.astro";
+interface Props {
+  mainTags: Tag[];
+  secondaryTags: Tag[];
+  activeTag?: string;
+}
+const { mainTags, secondaryTags, activeTag } = Astro.props;
+const row =
+  "flex min-h-14 items-center justify-between gap-2 py-2 font-display text-2xl font-extrabold tracking-tight hover:underline aria-[current=location]:underline decoration-primary decoration-4 underline-offset-4";
+---
+
+<dialog
+  id="mobile-nav"
+  aria-label="Κατηγορίες και θέματα"
+  class="m-0 ml-auto h-dvh max-h-none w-full max-w-md bg-background text-foreground shadow-lg backdrop:bg-black/50"
+>
+  <div class="flex shrink-0 items-center justify-between bg-(--pitch) px-5 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-(--paper)">
+    <a href="/" aria-label="Αρχική σελίδα" class="flex min-h-11 items-center">
+      <Logo class="h-7 w-auto" />
+    </a>
+    <form method="dialog">
+      <button
+        aria-label="Κλείσιμο"
+        class="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-current/10 focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <X />
+      </button>
+    </form>
+  </div>
+  <div class="shrink-0 px-5 pt-2">
+    <SearchField
+      label="Φίλτρο κατηγοριών και θεμάτων"
+      placeholder="Βρες κατηγορία ή θέμα"
+    />
+  </div>
+  <nav
+    aria-label="Πλοήγηση"
+    class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+  >
+    <div data-browse>
+      <h2 class="kicker mb-2">Κατηγορίες</h2>
+      <ul class="divide-y divide-border">
+        {mainTags.map((tag) => (
+          <li>
+            <a
+              href={`/tag/${tag.slug}/1`}
+              aria-current={activeTag === tag.slug ? "location" : undefined}
+              class={row}
+            >
+              {tag.name}
+              <ChevronRight size={20} class="shrink-0 text-muted-foreground" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      {secondaryTags.length > 0 && (
+        <>
+          <h2 class="kicker mt-7 mb-4">Θέματα</h2>
+          <ul class="flex flex-wrap gap-2">
+            {secondaryTags.map((tag) => (
+              <li>
+                <a
+                  href={`/tag/${tag.slug}/1`}
+                  aria-current={activeTag === tag.slug ? "location" : undefined}
+                  class="flex min-h-11 items-center rounded-full border border-foreground/20 px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=location]:bg-primary aria-[current=location]:text-primary-foreground"
+                >
+                  {tag.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <SocialLinks class="mt-7 flex justify-center gap-3 border-t border-border pt-4 [&_a]:grid [&_a]:size-11 [&_a]:place-items-center" />
+    </div>
+    <p
+      role="status"
+      class="mb-3 text-sm text-muted-foreground empty:hidden"
+    ></p>
+    <ul data-results class="divide-y divide-border"></ul>
+    <template>
+      <li>
+        <a class={row}>
+          <ChevronRight size={20} class="shrink-0 text-muted-foreground" />
+        </a>
+      </li>
+    </template>
+  </nav>
+</dialog>
+<script>
+  import { indexEntries, search } from "@jogo/lib/search";
+  const dialog = document.querySelector<HTMLDialogElement>("#mobile-nav")!;
+  const input = dialog.querySelector("input")!;
+  const nav = dialog.querySelector("nav")!;
+  const browse = nav.querySelector<HTMLElement>("[data-browse]")!;
+  const status = nav.querySelector('[role="status"]')!;
+  const results = nav.querySelector("[data-results]")!;
+  const template = nav.querySelector("template")!;
+  const current = browse.querySelector("[aria-current]")?.getAttribute("href");
+  let index: ReturnType<typeof indexEntries> | undefined;
+  function filter() {
+    nav.scrollTop = 0;
+    browse.hidden = Boolean(input.value.trim());
+    results.replaceChildren();
+    status.textContent = "";
+    if (!browse.hidden) return;
+    index ??= indexEntries(
+      Array.from(
+        browse.querySelectorAll<HTMLAnchorElement>("li a"),
+        (link) => ({
+          slug: link.pathname,
+          title: link.textContent.trim(),
+          keywords: "",
+        }),
+      ),
+    );
+    const matches = search(index, input.value);
+    status.textContent = matches.length
+      ? `Αποτελέσματα (${matches.length})`
+      : "Δεν βρέθηκαν κατηγορίες ή θέματα.";
+    for (const entry of matches) {
+      const item = template.content.cloneNode(true) as DocumentFragment;
+      const link = item.querySelector("a")!;
+      link.href = entry.slug;
+      link.prepend(entry.title);
+      if (entry.slug === current) link.setAttribute("aria-current", "location");
+      results.append(item);
+    }
+  }
+  input.addEventListener("input", filter);
+  dialog.addEventListener("close", () => {
+    input.value = "";
+    filter();
+  });
+</script>

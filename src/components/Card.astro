@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@lucide/astro";
 import { date, displayTags, type Article } from "@jogo/lib/blog";
 interface Props {
   post: Article;
@@ -59,7 +59,7 @@ const coverTitle = post.data.coverTitle ?? title;
             Διάβασε το άρθρο{" "}
             <ArrowRight
               size={18}
-              className="motion-safe:transition-transform group-hover:translate-x-1"
+              class="motion-safe:transition-transform group-hover:translate-x-1"
             />
           </span>
         </>

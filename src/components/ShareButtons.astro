@@ -1,0 +1,77 @@
+---
+import { Check, Link2 } from "@lucide/astro";
+interface Props {
+  url: string;
+  title: string;
+  class?: string;
+}
+const { url, title } = Astro.props;
+const buttonClassName =
+  "flex h-10 w-10 items-center justify-center rounded-full border border-border transition-colors hover:bg-muted";
+---
+
+<div
+  data-share={url}
+  class:list={["flex items-center gap-2", Astro.props.class]}
+>
+  <a
+    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Κοινοποίηση στο Facebook"
+    class={buttonClassName}
+  >
+    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z" />
+    </svg>
+  </a>
+  <a
+    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Κοινοποίηση στο X"
+    class={buttonClassName}
+  >
+    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  </a>
+
+  <button
+    type="button"
+    aria-label="Αντιγραφή συνδέσμου"
+    class:list={[buttonClassName, "group cursor-pointer"]}
+  >
+    <Check class="size-4 hidden group-data-copied:block" />
+    <Link2 class="size-4 group-data-copied:hidden" />
+  </button>
+  <span role="status" class="text-xs text-muted-foreground empty:hidden"></span>
+</div>
+<script>
+  for (const bar of document.querySelectorAll<HTMLElement>("[data-share]")) {
+    const button = bar.querySelector("button")!;
+    const status = bar.querySelector('[role="status"]')!;
+    const url = bar.dataset.share!;
+    let timer: number;
+    function reset() {
+      status.replaceChildren();
+      button.removeAttribute("data-copied");
+    }
+    button.addEventListener("click", async () => {
+      window.clearTimeout(timer);
+      reset();
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = "Αντιγράφηκε!";
+        button.toggleAttribute("data-copied", true);
+        timer = window.setTimeout(reset, 2000);
+      } catch {
+        const fallback = document.createElement("a");
+        fallback.className = "underline";
+        fallback.href = url;
+        fallback.textContent = "Αντιγράψτε τον σύνδεσμο χειροκίνητα";
+        status.replaceChildren(fallback);
+      }
+    });
+  }
+</script>

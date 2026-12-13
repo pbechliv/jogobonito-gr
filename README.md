@@ -1,6 +1,12 @@
 # Jogo Bonito
 
-Greek sports blog built with Astro, Tailwind CSS and React. Git holds the articles, tags and images. Pages CMS provides a browser editor. The site builds from local files without CMS credentials.
+Greek sports blog built with Astro, Tailwind CSS and native TypeScript. Git holds the articles, tags and images. Pages CMS provides a browser editor. The site builds from local files without CMS credentials.
+
+## Browser behavior
+
+Astro renders the navigation, archive, article and sharing controls as static HTML. Native dialogs handle mobile navigation and search. Desktop topics and theme choices use the Popover API. The archive fetches `/search.json` on first use. Both searches share the Greek fuzzy matcher in `src/lib/search.ts`.
+
+The browser suite limits initial first-party JavaScript to 15 KiB gzipped on the homepage and a sample article. It counts requested scripts and inline code, excluding third-party requests.
 
 ## Development
 

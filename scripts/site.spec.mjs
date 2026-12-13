@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { readdirSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
 const origin = "https://jogobonito.test";
@@ -19,7 +20,6 @@ test.beforeEach(async ({ page }) => {
     return route.fulfill({ path: resolve("dist", "." + path) });
   });
   await page.goto(origin + post);
-  await page.waitForSelector("astro-island:not([ssr]) header");
 });
 test("theme persists and tracks system changes", async ({ page }) => {
   const root = page.locator("html");
@@ -245,4 +245,70 @@ test("mobile menu filters topics, marks the active section and resets on close",
   await expect(filter).toHaveValue("");
   await topic.click();
   await expect(page.locator("main h1")).toHaveText("Σόκρατες");
+});
+
+test("initial first-party JavaScript stays within 15 KiB gzipped", async ({
+  page,
+}) => {
+  const scripts = new Set();
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.origin === origin && request.resourceType() === "script")
+      scripts.add(url.pathname);
+  });
+  for (const route of ["/", post]) {
+    scripts.clear();
+    await page.goto(origin + route);
+    const inline = await page.locator("script:not([src])").allTextContents();
+    const externalBytes = [...scripts].reduce(
+      (sum, path) =>
+        sum + gzipSync(readFileSync(resolve("dist", "." + path))).length,
+      0,
+    );
+    const total = externalBytes + gzipSync(inline.join("\n")).length;
+    console.log(
+      route,
+      externalBytes,
+      "external bytes,",
+      total,
+      "total gzipped bytes",
+    );
+    expect(total).toBeLessThanOrEqual(15 * 1024);
+    await expect(page.locator("astro-island")).toHaveCount(0);
+  }
+});
+
+test("desktop topics support hover and keyboard navigation", async ({
+  page,
+}) => {
+  const trigger = page.getByRole("button", { name: "Περισσότερα" });
+  const link = page.locator("#topics").getByRole("link").first();
+  await trigger.hover();
+  await expect(link).toBeVisible();
+  await link.hover();
+  await page.mouse.move(0, 500);
+  await expect(link).toBeHidden();
+  await trigger.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(link).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(link).toBeHidden();
+});
+
+test("archive search retries on failure and returns focus after Escape", async ({
+  page,
+}) => {
+  const trigger = page.getByRole("button", { name: "Αναζήτηση" });
+  await page.route("**/search.json", (route) => route.abort(), { times: 1 });
+  await trigger.click();
+  await expect(page.getByRole("searchbox")).toBeFocused();
+  await page.getByRole("button", { name: "Δοκιμάστε ξανά" }).click();
+  await expect(
+    page.getByRole("dialog").getByRole("link").first(),
+  ).toBeVisible();
+  await page.getByRole("searchbox").fill("σοκρα");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await expect(trigger).toBeFocused();
 });

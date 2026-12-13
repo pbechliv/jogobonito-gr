@@ -1,6 +1,5 @@
 import { defineConfig } from "astro/config";
 import { unified } from "@astrojs/markdown-remark";
-import react from "@astrojs/react";
 import tailwind from "@tailwindcss/vite";
 import { fileURLToPath } from "node:url";
 import { articleLinks, validateMarkdown } from "./src/lib/markdown.mjs";
@@ -10,7 +9,6 @@ export default defineConfig({
   output: "static",
   trailingSlash: "never",
   build: { format: "file" },
-  integrations: [react()],
   markdown: {
     processor: unified({
       smartypants: false,

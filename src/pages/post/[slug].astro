@@ -5,8 +5,7 @@ import { render } from "astro:content";
 import { articles, related, displayTags, date } from "@jogo/lib/blog";
 import Layout from "@jogo/components/Layout.astro";
 import Card from "@jogo/components/Card.astro";
-import { TagChip } from "@jogo/components/tag-chip";
-import { ShareButtons } from "@jogo/components/share-buttons";
+import ShareButtons from "@jogo/components/ShareButtons.astro";
 
 export function getStaticPaths() {
   return articles.map((post) => ({
@@ -59,7 +58,7 @@ const url = new URL("/post/" + post.id, Astro.site).href;
         <time datetime={post.data.publishedDate}>{date(post)}</time>
         <span class="basis-full sm:hidden" aria-hidden="true"></span>
         <span class="mr-auto sm:ml-2">{duration}</span>
-        <ShareButtons client:load className="sm:ml-auto" {url} {title} />
+        <ShareButtons class="sm:ml-auto" {url} {title} />
       </div>
     </header>
     <Image
@@ -80,7 +79,16 @@ const url = new URL("/post/" + post.id, Astro.site).href;
             href={"/tag/" + tag.slug + "/1"}
             class="transition-opacity hover:opacity-80"
           >
-            <TagChip name={tag.name} variant={i === 0 ? "primary" : "muted"} />
+            <span
+              class:list={[
+                "text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm",
+                i === 0
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground",
+              ]}
+            >
+              {tag.name}
+            </span>
           </a>
         ))}
       </div>
@@ -88,7 +96,7 @@ const url = new URL("/post/" + post.id, Astro.site).href;
         <span class="text-sm font-medium text-muted-foreground">
           Κοινοποίηση:
         </span>
-        <ShareButtons client:visible {url} {title} />
+        <ShareButtons {url} {title} />
       </div>
     </div>
     {recommendations.length > 0 && (
