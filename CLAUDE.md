@@ -4,7 +4,7 @@ Use Node 24 and the pnpm version in package.json via Corepack. Run `pnpm dev` on
 
 ## Architecture
 
-Astro generates static HTML in `dist/`. The feature branch is a three-article preview. Keep the Vercel production guard until cutover is approved. No Contentful or Pages CMS credentials are required to build. Keep raw exports and unpublished data outside this public repository.
+Astro generates static HTML in `dist/`. Vercel deploys main to production. Preview builds are noindex and omit analytics. No Contentful or Pages CMS credentials are required to build. Keep raw exports and unpublished data outside this public repository.
 
 - `src/content.config.ts` defines Markdown post and JSON tag schemas. Keep `.pages.yml`, validation and the schemas consistent.
 - `src/lib/blog.ts` orders and filters posts, resolves tags and selects related articles. Preserve tag order for related articles and use `src/lib/sort-tags.ts` for display.

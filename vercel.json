@@ -2,18 +2,20 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
   "installCommand": "corepack pnpm install --frozen-lockfile",
-  "buildCommand": "test \"$VERCEL_ENV\" = preview && corepack pnpm build",
+  "buildCommand": "corepack pnpm build",
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-    }
-  ],
   "redirects": [
-    { "source": "/page/0", "destination": "/", "permanent": true },
-    { "source": "/page/1", "destination": "/", "permanent": true }
+    {
+      "source": "/page/0",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/page/1",
+      "destination": "/",
+      "permanent": true
+    }
   ]
 }

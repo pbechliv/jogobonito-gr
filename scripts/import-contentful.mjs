@@ -1,3 +1,6 @@
+import { parseFragment } from "parse5";
+import { embedFor, articleHref } from "../src/lib/markdown.mjs";
+import { resolve, relative } from "node:path";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { stringify } from "yaml";
@@ -5,7 +8,9 @@ import { toMarkdown } from "mdast-util-to-markdown";
 import { gfmTableToMarkdown } from "mdast-util-gfm-table";
 import sharp from "sharp";
 
-const root = process.argv[2];
+const root = resolve(process.argv[2] ?? ".");
+if (!relative(".", root).startsWith("../"))
+  throw Error("Use a private archive outside the checkout");
 const load = async (file) =>
   JSON.parse(await readFile(root + "/published/" + file + ".json", "utf8"));
 const { entries, assets } = await load("snapshot");
@@ -17,42 +22,66 @@ const tags = new Map(
     .filter((e) => e.sys.contentType.sys.id === "tag")
     .map((e) => [e.sys.id, localized(e)]),
 );
-const selected = [
-  "arsenal-oi-invincibles-toy-bengker-paramenoyn-monadikoi",
-  "stiven-tzerarnt-i-monadiki-parastasi-ston-teliko-thriler-toy-kypelloy",
-  "i-skoteini-pleyra-toy-nba-oi-megalyteres-katadikes-paikton",
-];
+const selected = entries
+  .filter((e) => e.sys.contentType.sys.id === "post")
+  .map((e) => localized(e).slug);
+if (
+  new Set(selected).size !== selected.length ||
+  selected.some((s) => !/^[a-z0-9][a-z0-9-]*$/.test(s))
+)
+  throw Error("Invalid or duplicate post slug");
 const output = new Map();
 const images = new Map();
 const media = "src/assets/images/posts";
 const pathFor = (id) => "../../assets/images/posts/" + id + ".webp";
 function image(id) {
+  if (!/^[a-zA-Z0-9_-]+$/.test(id)) throw Error("Invalid asset id");
   const asset = localized(assets.find((a) => a.sys.id === id));
   images.set(id, asset);
-  return { type: "image", url: pathFor(id), alt: asset.description ?? "" };
+  return {
+    type: "image",
+    url: pathFor(id),
+    alt: (asset.description ?? "").trimEnd(),
+  };
 }
 function embed(value) {
   const match = value
     .trim()
-    .match(/^<iframe\b[^>]*?\bsrc="([^"]+)"[^>]*>\s*<\/iframe>$/i);
+    .match(
+      /^(?:<div\b[^>]*>\s*)?<iframe\b[^>]*?\bsrc="([^"]+)"[^>]*>\s*<\/iframe>(?:\s*<\/div>)?$/i,
+    );
   if (!match) throw Error("Unsupported HTML embed");
-  const url = new URL(match[1].replaceAll("&amp;", "&"));
-  let label;
-  if (
-    url.origin === "https://www.youtube.com" &&
-    /^\/embed\/[\w-]{11}$/.test(url.pathname)
-  )
-    label = "YouTube";
-  else if (
-    url.origin === "https://www.facebook.com" &&
-    url.pathname === "/plugins/post.php"
-  )
-    label = "Facebook";
-  else throw Error("Unsupported embed " + url.origin);
+  const href = match[1].replaceAll("&amp;", "&");
+  const media = embedFor(href);
+  if (!media) throw Error("Unsupported embed " + href);
   return {
     type: "link",
-    url: url.href,
-    children: [{ type: "text", value: label }],
+    url: media.src,
+    children: [{ type: "text", value: media.title }],
+  };
+}
+
+// Keep the original text, links and attribution without loading the widget script.
+function tweet(html) {
+  const quote = parseFragment(html).childNodes.find(
+    (n) => n.tagName === "blockquote",
+  );
+  if (!quote) throw Error("Missing tweet");
+  function inline(n) {
+    if (n.nodeName === "#text") return { type: "text", value: n.value };
+    if (n.tagName !== "a") throw Error("Unsupported tweet node " + n.nodeName);
+    const href = n.attrs.find((a) => a.name === "href").value;
+    if (new URL(href).protocol !== "https:")
+      throw Error("Unexpected tweet link");
+    return { type: "link", url: href, children: n.childNodes.map(inline) };
+  }
+  const [paragraph, ...attribution] = quote.childNodes;
+  return {
+    type: "blockquote",
+    children: [paragraph.childNodes, attribution].map((nodes) => ({
+      type: "paragraph",
+      children: nodes.map(inline),
+    })),
   };
 }
 // Markdown encodes spaces at block and emphasis boundaries as numeric
@@ -90,6 +119,11 @@ function convert(node) {
     case "document":
       return { type: "root", children: children() };
     case "paragraph":
+      if (
+        node.content.length === 1 &&
+        node.content[0].value?.startsWith('<blockquote class="twitter-tweet">')
+      )
+        return tweet(node.content[0].value);
       return { type: "paragraph", children: inlineChildren(node) };
     case "heading-3":
       return { type: "heading", depth: 3, children: inlineChildren(node) };
@@ -105,7 +139,11 @@ function convert(node) {
     case "list-item":
       return { type: "listItem", spread: false, children: children() };
     case "hyperlink":
-      return { type: "link", url: node.data.uri, children: children() };
+      return {
+        type: "link",
+        url: articleHref(node.data.uri),
+        children: children(),
+      };
     case "embedded-asset-block":
       return { type: "paragraph", children: [image(node.data.target.sys.id)] };
     case "table": {
@@ -147,6 +185,19 @@ function convert(node) {
 }
 const mapping = { posts: {}, tags: {}, images: {} };
 const hash = (data) => createHash("sha256").update(data).digest("hex");
+for (const [id, tag] of tags) {
+  const path = "src/content/tags/" + tag.slug + ".json";
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(tag.slug) || output.has(path))
+    throw Error("Invalid or duplicate tag " + tag.slug);
+  const file =
+    JSON.stringify(
+      { name: tag.name, slug: tag.slug, isMain: tag.isMain ?? false },
+      null,
+      2,
+    ) + "\n";
+  output.set(path, file);
+  mapping.tags[id] = { slug: tag.slug, path, sha256: hash(file) };
+}
 for (const slug of selected) {
   const entry = entries.find(
     (e) =>
@@ -154,25 +205,7 @@ for (const slug of selected) {
   );
   const post = localized(entry);
   const cover = image(post.mainImage.sys.id);
-  const slugs = post.tag.map(({ sys }) => {
-    const tag = tags.get(sys.id);
-    if (!/^[a-z0-9-]+$/.test(tag.slug)) throw Error("Invalid tag");
-    output.set(
-      "src/content/tags/" + tag.slug + ".json",
-      JSON.stringify(
-        { name: tag.name, slug: tag.slug, isMain: tag.isMain ?? false },
-        null,
-        2,
-      ) + "\n",
-    );
-    const path = "src/content/tags/" + tag.slug + ".json";
-    mapping.tags[sys.id] = {
-      slug: tag.slug,
-      path,
-      sha256: hash(output.get(path)),
-    };
-    return tag.slug;
-  });
+  const slugs = post.tag.map(({ sys }) => tags.get(sys.id).slug);
   const front = {
     title: post.title,
     slug,
@@ -182,7 +215,13 @@ for (const slug of selected) {
     mainImageAlt: cover.alt || post.title,
     tags: slugs,
   };
-  const body = toMarkdown(convert(post.content), {
+  let document;
+  try {
+    document = convert(post.content);
+  } catch (error) {
+    throw new Error(slug + ": " + error.message, { cause: error });
+  }
+  const body = toMarkdown(document, {
     extensions: [
       gfmTableToMarkdown({ tableCellPadding: true, tablePipeAlign: false }),
     ],
@@ -225,7 +264,7 @@ for (const [path, value] of output) {
   await mkdir(path.slice(0, path.lastIndexOf("/")), { recursive: true });
   await writeFile(path, value);
 }
-await writeFile(root + "/pilot-map.json", JSON.stringify(mapping, null, 2));
+await writeFile(root + "/migration-map.json", JSON.stringify(mapping, null, 2));
 console.log(
   selected.length,
   "posts,",

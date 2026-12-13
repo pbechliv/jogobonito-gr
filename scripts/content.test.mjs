@@ -12,7 +12,11 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { stringify } from "yaml";
 import { readingTime } from "../src/lib/reading-time.ts";
-import { validateMarkdown } from "../src/lib/markdown.mjs";
+import {
+  articleHref,
+  embedFor,
+  validateMarkdown,
+} from "../src/lib/markdown.mjs";
 import { checkLink } from "./site-checks.mjs";
 
 function fixture(t) {
@@ -114,5 +118,52 @@ test("Greek reading time counts the lead and skips embedded media", () => {
   assert.equal(
     readingTime(file.data.astro.frontmatter.words, "Εισαγωγή"),
     "2 λεπτά ανάγνωσης",
+  );
+});
+
+test("links to old blog hosts stay on the selected deployment", () => {
+  assert.equal(
+    articleHref("https://jogobonito-gr.vercel.app/tag/arsenal/1"),
+    "/tag/arsenal/1",
+  );
+  assert.equal(
+    articleHref("https://www.jogobonito.gr/post/example?x=1#notes"),
+    "/post/example?x=1#notes",
+  );
+  assert.equal(
+    articleHref("https://other.example/post/test"),
+    "https://other.example/post/test",
+  );
+});
+test("migration embeds retain player links and reject unrelated hosts", () => {
+  for (const src of [
+    "https://geo.dailymotion.com/player.html?video=x96kjcs",
+    "https://www.dailymotion.com/embed/video/x96kjcs",
+  ]) {
+    assert.deepEqual(embedFor(src), {
+      title: "Dailymotion",
+      src,
+      link: "https://www.dailymotion.com/video/x96kjcs",
+    });
+  }
+  const link = "https://www.facebook.com/example/videos/123/";
+  const src =
+    "https://www.facebook.com/plugins/video.php?href=" +
+    encodeURIComponent(link);
+  assert.equal(embedFor(src).link, link);
+  assert.throws(
+    () =>
+      embedFor(
+        "https://www.facebook.com/plugins/video.php?href=https://other.example",
+      ),
+    /Invalid Facebook/,
+  );
+  assert.equal(
+    embedFor("https://geo.dailymotion.com.example/player.html?video=x96kjcs"),
+    undefined,
+  );
+  assert.equal(
+    embedFor("https://geo.dailymotion.com/player.html?video=foo/bar"),
+    undefined,
   );
 });

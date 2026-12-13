@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { parse } from "parse5";
+import { parse, parseFragment } from "parse5";
 import { parse as yaml } from "yaml";
 import { PAGE_SIZE } from "../src/lib/page-size.ts";
 import { checkLink, site } from "./site-checks.mjs";
-import { embedFor, validateMarkdown } from "../src/lib/markdown.mjs";
+import {
+  articleHref,
+  embedFor,
+  validateMarkdown,
+} from "../src/lib/markdown.mjs";
 
 const read = (file) => readFileSync(file, "utf8");
 const config = yaml(read(".pages.yml"));
@@ -57,6 +61,25 @@ for (const icon of manifest.icons)
 const snapshot =
   process.argv[2] &&
   JSON.parse(read(process.argv[2] + "/published/snapshot.json"));
+if (snapshot) {
+  const sources = snapshot.entries.filter(
+    (e) => e.sys.contentType.sys.id === "post",
+  );
+  assert.deepEqual(
+    articles.map((a) => a.slug).sort(),
+    sources.map((e) => e.fields.slug["el-GR"]).sort(),
+  );
+  const sourceTags = snapshot.entries
+    .filter((e) => e.sys.contentType.sys.id === "tag")
+    .map(({ fields }) => ({
+      slug: fields.slug["el-GR"],
+      name: fields.name["el-GR"],
+      isMain: fields.isMain?.["el-GR"] ?? false,
+    }));
+  const bySlug = (a, b) => a.slug.localeCompare(b.slug);
+  assert.deepEqual([...categories].sort(bySlug), sourceTags.sort(bySlug));
+}
+
 function* walk(node) {
   yield node;
   for (const child of node.childNodes ?? node.content ?? []) yield* walk(child);
@@ -183,14 +206,26 @@ for (const route of pages) {
         .filter((n) => n.nodeType === "embedded-asset-block")
         .map((n) => n.data.target.sys.id),
     );
+    function quoteNodes(n) {
+      if (!n.value?.startsWith('<blockquote class="twitter-tweet">')) return [];
+      const quote = parseFragment(n.value).childNodes.find(
+        (c) => c.tagName === "blockquote",
+      );
+      return [...walk(quote)];
+    }
     const links = content.filter(
       (n) => n.tagName === "a" && n.parentNode?.tagName !== "figure",
     );
     assert.deepEqual(
       links.map((n) => attr(n, "href")),
-      originals
-        .filter((n) => n.nodeType === "hyperlink")
-        .map((n) => n.data.uri),
+      originals.flatMap((n) =>
+        n.nodeType === "hyperlink"
+          ? [articleHref(n.data.uri)]
+          : quoteNodes(n)
+              .filter((c) => c.tagName === "a")
+              .map((c) => attr(c, "href")),
+      ),
+      slug + " links",
     );
     const sourceFrames = originals.flatMap((n) =>
       [...(n.value ?? "").matchAll(/<iframe[^>]+src="([^"]+)"/g)].map(
@@ -221,7 +256,13 @@ for (const route of pages) {
     assert.equal(data.publishedDate, source.publishedDate["el-GR"]);
     const text = originals
       .filter((n) => n.nodeType === "text" && !n.value.includes("<iframe"))
-      .map((n) => n.value)
+      .map(
+        (n) =>
+          quoteNodes(n)
+            .filter((c) => c.nodeName === "#text")
+            .map((c) => c.value)
+            .join("") || n.value,
+      )
       .join("");
     const rendered = content
       .filter(

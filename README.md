@@ -23,7 +23,7 @@ pnpm preview
 
 `pnpm build` validates the source, generates `dist/`, then checks links, media, metadata, pagination and related posts. Run `pnpm exec playwright install chromium` once and `pnpm test:browser` after building to exercise the generated HTML without loading external services.
 
-With `pnpm preview` running, use `pnpm verify:host` in another terminal to check HTTP responses for the static pages, assets and missing routes. Pass the matching Vercel preview URL as an argument to check redirects and preview indexing restrictions as well. This command expects the preview to be built from the same revision as the local `dist/`.
+With `pnpm preview` running, use `pnpm verify:host` in another terminal to check HTTP responses for the static pages, assets and missing routes. Pass the matching Vercel preview URL to check redirects and preview indexing restrictions, or https://www.jogobonito.gr to verify the production analytics and indexing settings. This command expects the preview to be built from the same revision as the local `dist/`.
 
 ## Editing
 
@@ -33,8 +33,8 @@ With `pnpm preview` running, use `pnpm verify:host` in another terminal to check
 - Upload JPG, PNG, GIF or WebP images up to 8 MB to `src/assets/images/posts/`. Reference the files relative to the article. Use standalone YouTube or Facebook post links for embedded content.
 - All branches are public. Keep drafts, private media and migration backups outside the repository.
 
-## Migration preview
+## Deployment
 
-This branch currently contains three published articles for validation. The Vercel configuration accepts preview builds only. Do not merge this configuration into production. Preview builds disable analytics and indexing. Only a build with `VERCEL_ENV=production` includes Google Analytics.
+Vercel builds `main` for production and other branches for preview. Each save to the production branch triggers a rebuild. A saved change goes live only after a successful deployment. Preview builds disable analytics and indexing. Only a build with `VERCEL_ENV=production` includes Google Analytics.
 
-The one-off migration scripts in `scripts/` read Contentful snapshots independently of the site. With a private archive available, `pnpm verify /path/to/archive` compares the built pilot articles with the published snapshot. It assumes the imported articles still match that snapshot. Never commit the archive or credentials.
+The one-off migration scripts in `scripts/` read Contentful snapshots independently of the site. With a private archive available, `pnpm verify /path/to/archive` compares the built archive with the published snapshot. It assumes the imported articles still match that snapshot. Never commit the archive or credentials. Run `scripts/import-contentful.mjs` with the snapshot directory as its argument from a separate empty working directory. It only reads published entries and refuses to overwrite different files.

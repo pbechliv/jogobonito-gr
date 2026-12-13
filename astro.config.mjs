@@ -13,6 +13,7 @@ export default defineConfig({
   integrations: [react()],
   markdown: {
     processor: unified({
+      smartypants: false,
       remarkPlugins: [validateMarkdown],
       rehypePlugins: [articleLinks],
     }),

@@ -6,6 +6,7 @@ import { site } from "./site-checks.mjs";
 const { origin, hostname } = new URL(
   process.argv[2] ?? "http://127.0.0.1:4000",
 );
+const production = origin === site;
 const local = ["127.0.0.1", "localhost", "[::1]"].includes(hostname);
 const files = readdirSync("dist", { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
@@ -46,10 +47,17 @@ async function request(path) {
     html.includes('rel="canonical" href="' + site + path + '"'),
     "Wrong canonical: " + path,
   );
-  assert.doesNotMatch(html, /googletagmanager|ctfassets\.net|\/_next\//);
-  assert.match(html, /name="robots" content="noindex/);
-  if (!local)
-    assert.match(response.headers.get("x-robots-tag") ?? "", /noindex/);
+  assert.doesNotMatch(html, /ctfassets\.net|contentful\.com|\/_next\//);
+  const robots = response.headers.get("x-robots-tag") ?? "";
+  if (production) {
+    assert.match(html, /googletagmanager.com\/gtag\/js/);
+    assert.doesNotMatch(html, /name="robots" content="noindex/);
+    assert.doesNotMatch(robots, /noindex/i);
+  } else {
+    assert.doesNotMatch(html, /googletagmanager/);
+    assert.match(html, /name="robots" content="noindex/);
+    if (!local) assert.match(robots, /noindex/i);
+  }
 }
 
 async function redirect(path, destination) {

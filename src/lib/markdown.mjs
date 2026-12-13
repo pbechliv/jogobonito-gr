@@ -32,6 +32,19 @@ export function validateMarkdown() {
   };
 }
 
+// Resolve legacy internal URLs on the current deployment, including previews.
+export function articleHref(href) {
+  if (!/^https?:/.test(href)) return href;
+  const url = new URL(href);
+  return [
+    "jogobonito.gr",
+    "www.jogobonito.gr",
+    "jogobonito-gr.vercel.app",
+  ].includes(url.hostname)
+    ? url.pathname + url.search + url.hash
+    : href;
+}
+
 export function embedFor(href) {
   const url = new URL(href);
   if (url.username || url.password || url.protocol !== "https:") return;
@@ -48,6 +61,18 @@ export function embedFor(href) {
       link: href,
     };
   }
+  const daily =
+    url.host === "geo.dailymotion.com" && url.pathname === "/player.html"
+      ? url.searchParams.get("video")
+      : url.host === "www.dailymotion.com"
+        ? url.pathname.match(/^\/embed\/video\/([a-zA-Z0-9]+)$/)?.[1]
+        : null;
+  if (daily && /^[a-zA-Z0-9]+$/.test(daily))
+    return {
+      title: "Dailymotion",
+      src: url.href,
+      link: "https://www.dailymotion.com/video/" + daily,
+    };
   if (url.host === "www.facebook.com" && url.pathname.includes("/posts/")) {
     return {
       title: "Facebook",
@@ -70,12 +95,18 @@ export function embedFor(href) {
   }
   if (
     url.origin === "https://www.facebook.com" &&
-    url.pathname === "/plugins/post.php"
+    ["/plugins/post.php", "/plugins/video.php"].includes(url.pathname)
   ) {
     const link = url.searchParams.get("href");
     if (!link || new URL(link).origin !== "https://www.facebook.com")
       throw Error("Invalid Facebook post");
-    return { title: "Facebook", src: url.href, link };
+    return {
+      title: url.pathname.endsWith("/video.php")
+        ? "Facebook Video"
+        : "Facebook",
+      src: url.href,
+      link,
+    };
   }
 }
 
@@ -109,6 +140,7 @@ export function articleLinks() {
       }
       if (node.tagName === "a")
         Object.assign(node.properties, {
+          href: articleHref(node.properties.href),
           target: "_blank",
           rel: ["noopener", "noreferrer"],
         });
@@ -134,7 +166,7 @@ export function articleLinks() {
           loading: "lazy",
           allowFullScreen: true,
           className:
-            embed.title === "YouTube" ? "w-full aspect-video" : "max-w-full",
+            embed.title === "Facebook" ? "max-w-full" : "w-full aspect-video",
           width: embed.title === "Facebook" ? 500 : undefined,
           height: embed.title === "Facebook" ? 355 : undefined,
         },
