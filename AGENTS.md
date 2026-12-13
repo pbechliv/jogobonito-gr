@@ -19,14 +19,14 @@ Tailwind v4 runs through Vite. Use semantic color tokens in `src/styles/globals.
 
 ### UI Primitives (Base UI)
 
-The wrappers in `src/components/ui/` are built on **`@base-ui/react`** (not Radix — the project was migrated off `radix-ui`; see `.migration/`). When editing or adding primitives, use Base UI idioms, never Radix ones:
+The wrappers in `src/components/ui/` use **`@base-ui/react`**. Follow Base UI conventions when adding primitives.
 
 - **`render` prop, not `asChild`**: `<Trigger render={<Button />}>…</Trigger>`. Children go on the wrapping component, not inside the rendered element.
-- **State via presence attributes**: `data-open` / `data-closed` (not `data-[state=open]`), `data-highlighted` for menu item highlight (not `:focus`), `data-active` for tabs (not `data-[state=active]`), `data-popup-open` for submenu triggers.
+- **State via presence attributes**: `data-open` / `data-closed` (not `data-[state=open]`), `data-highlighted` for menu item highlight (not `:focus`), `data-popup-open` for submenu triggers.
 - **Positioning model**: overlays render `Portal > Positioner > Popup`. Positioning props (`align`, `side`, `sideOffset`, `alignOffset`) MUST be forwarded to `Positioner`, never left to fall through onto `Popup`.
 - **CSS vars**: `--transform-origin`, `--available-height`, `--anchor-width` (not the `--radix-*` names).
 - **Animations**: transitions driven by `data-starting-style:` / `data-ending-style:`, not keyframe `animate-in`/`animate-out`.
-- Part names differ from Radix: dialog `Overlay`→`Backdrop`, `Content`→`Popup`; tabs `Trigger`→`Tab`, `Content`→`Panel`; menu `Label`→`GroupLabel`, `Sub`→`SubmenuRoot`, `ItemIndicator`→`CheckboxItemIndicator`/`RadioItemIndicator`.
+- Part names differ from Radix: dialog `Overlay`→`Backdrop`, `Content`→`Popup`; menu `Label`→`GroupLabel`, `Sub`→`SubmenuRoot`, `ItemIndicator`→`CheckboxItemIndicator`/`RadioItemIndicator`.
 - `button.tsx` wraps the real `@base-ui/react/button` primitive.
 
 ### Component conventions
