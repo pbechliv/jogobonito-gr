@@ -47,6 +47,11 @@ for (const collection of config.content) {
       throw Error("Invalid or duplicate slug: " + path);
     slugs.add(data.slug);
     if (!isPost) continue;
+    if (/&(?:amp;)*#(?:x20|32);/i.test(raw)) {
+      throw Error(
+        "Encoded space in article. Replace it with a normal space: " + path,
+      );
+    }
     if (
       !body?.trim() ||
       !data.tags?.length ||

@@ -89,6 +89,60 @@ for (const route of pages) {
       frames.length,
       originals.filter((n) => n.value?.includes("<iframe")).length,
     );
+    const field = (item, key) => item.fields[key]["el-GR"];
+    assert.deepEqual(
+      data.tags,
+      source.tag["el-GR"].map((t) =>
+        field(
+          snapshot.entries.find((e) => e.sys.id === t.sys.id),
+          "slug",
+        ),
+      ),
+    );
+    assert.equal(
+      data.mainImage,
+      config.media.output + "/" + source.mainImage["el-GR"].sys.id + ".webp",
+    );
+    const basename = (path) => path.split("/").pop().split(".")[0];
+    assert.deepEqual(
+      photos.map((n) => basename(attr(n, "src"))),
+      originals
+        .filter((n) => n.nodeType === "embedded-asset-block")
+        .map((n) => n.data.target.sys.id),
+    );
+    const links = content.filter(
+      (n) => n.tagName === "a" && n.parentNode?.tagName !== "figure",
+    );
+    assert.deepEqual(
+      links.map((n) => attr(n, "href")),
+      originals
+        .filter((n) => n.nodeType === "hyperlink")
+        .map((n) => n.data.uri),
+    );
+    const sourceFrames = originals.flatMap((n) =>
+      [...(n.value ?? "").matchAll(/<iframe[^>]+src="([^"]+)"/g)].map(
+        (m) => new URL(m[1].replaceAll("&amp;", "&")).href,
+      ),
+    );
+    assert.deepEqual(
+      frames.map((n) => attr(n, "src")),
+      sourceFrames,
+    );
+    assert.deepEqual(
+      content
+        .filter(
+          (n) =>
+            n.tagName === "tr" &&
+            [...walk(n)].some((c) => c.nodeName === "#text" && c.value.trim()),
+        )
+        .map(
+          (n) =>
+            n.childNodes.filter((c) => ["td", "th"].includes(c.tagName)).length,
+        ),
+      originals
+        .filter((n) => n.nodeType === "table-row")
+        .map((n) => n.content.length),
+    );
     assert.equal(data.title, source.title["el-GR"]);
     assert.equal(data.lead, source.lead["el-GR"]);
     assert.equal(data.publishedDate, source.publishedDate["el-GR"]);

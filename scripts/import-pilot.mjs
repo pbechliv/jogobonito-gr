@@ -55,15 +55,44 @@ function embed(value) {
     children: [{ type: "text", value: label }],
   };
 }
+// Markdown encodes spaces at block and emphasis boundaries as numeric
+// entities. The visual editor escapes those entities again on every save.
+function inlineChildren(node) {
+  const result = [];
+  function text(value) {
+    if (!value) return;
+    const previous = result.at(-1);
+    if (previous?.type === "text") previous.value += value;
+    else result.push({ type: "text", value });
+  }
+  for (const item of node.content) {
+    const child = convert(item);
+    if (child.type === "text") text(child.value);
+    else if (child.type === "strong") {
+      const value = child.children[0].value;
+      if (/^\s/.test(value)) text(" ");
+      if (value.trim()) {
+        child.children[0].value = value.trim();
+        result.push(child);
+      }
+      if (/\s$/.test(value)) text(" ");
+    } else result.push(child);
+  }
+  if (result[0]?.type === "text") result[0].value = result[0].value.trimStart();
+  if (result.at(-1)?.type === "text")
+    result.at(-1).value = result.at(-1).value.trimEnd();
+  return result.filter((child) => child.type !== "text" || child.value);
+}
+
 function convert(node) {
   const children = () => node.content.map(convert);
   switch (node.nodeType) {
     case "document":
       return { type: "root", children: children() };
     case "paragraph":
-      return { type: "paragraph", children: children() };
+      return { type: "paragraph", children: inlineChildren(node) };
     case "heading-3":
-      return { type: "heading", depth: 3, children: children() };
+      return { type: "heading", depth: 3, children: inlineChildren(node) };
     case "hr":
       return { type: "thematicBreak" };
     case "unordered-list":
@@ -160,7 +189,11 @@ for (const slug of selected) {
   });
   output.set(
     "src/content/posts/" + slug + ".md",
-    "---\n" + stringify(front, { lineWidth: 0 }) + "---\n\n" + body.trimEnd() + "\n",
+    "---\n" +
+      stringify(front, { lineWidth: 0 }) +
+      "---\n\n" +
+      body.trimEnd() +
+      "\n",
   );
   const path = "src/content/posts/" + slug + ".md";
   mapping.posts[entry.sys.id] = { slug, path, sha256: hash(output.get(path)) };
