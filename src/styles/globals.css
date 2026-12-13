@@ -37,8 +37,10 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.17 0.01 165);
+  --paper: #faf9f2;
+  --pitch: #004735;
+  --background: var(--paper);
+  --foreground: #102b23;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.17 0.01 165);
   --popover: oklch(1 0 0);
@@ -99,16 +101,21 @@
   }
 }
 
-/* Signature brand hover: yellow→green underline growing from the left.
-   Pair with a `group` class on the enclosing link. */
-@utility headline-underline {
-  background-image: linear-gradient(to right, var(--primary), var(--secondary));
-  background-size: 0% 0.4em;
-  background-position: left bottom;
-  background-repeat: no-repeat;
-  transition: background-size 400ms;
 
-  .group:hover & {
-    background-size: 100% 0.4em;
-  }
+.kicker {
+  display:inline-flex;
+  align-items:center;
+  gap:.65rem;
+  font:800 .91rem/1.1 var(--font-display);
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.kicker::before {
+  content:"";
+  background:var(--primary);
+  width:.35rem;
+  height:.95rem;
+  transform:skewX(-20deg);
+  box-shadow:.45rem 0 var(--primary);
+  margin-right:.45rem;
 }

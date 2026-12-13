@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import { TagChip } from "@jogo/components/tag-chip";
+import { ArrowRight } from "lucide-react";
 import { date, displayTags, type Article } from "@jogo/lib/blog";
 interface Props {
   post: Article;
@@ -9,77 +9,119 @@ interface Props {
 }
 const { post, hero = false, priority = hero } = Astro.props;
 const { title, lead, mainImage, mainImageAlt, slug } = post.data;
+const category = displayTags(post)[0];
+const Heading = hero ? "h1" : "h2";
+const coverTitle = post.data.coverTitle ?? title;
 ---
 
-<a href={"/post/" + slug} class="group block">
-  <article
-    class={
-      hero
-        ? "relative aspect-[4/3] overflow-hidden rounded-xl md:aspect-video"
-        : "flex flex-col gap-3"
-    }
-  >
+<a href={"/post/" + slug} class="group block min-w-0">
+  <article class:list={["relative", hero && "cover"]}>
     <div
-      class={
-        hero ? "absolute inset-0" : "aspect-video overflow-hidden rounded-lg"
-      }
+      class:list={["overflow-hidden", hero ? "cover-photo" : "aspect-video"]}
     >
       <Image
         src={mainImage}
-        alt={mainImageAlt || title}
+        alt={mainImageAlt === title ? "" : mainImageAlt || ""}
         widths={[360, 720, 1120, 1600]}
         sizes={
           hero
-            ? "(min-width:1152px) 1120px,100vw"
-            : "(min-width:1024px) 360px,(min-width:768px) 50vw,100vw"
+            ? "(min-width:1200px) 680px,(min-width:900px) 56vw,100vw"
+            : "(min-width:1024px) 390px,(min-width:768px) 50vw,100vw"
         }
         priority={priority}
-        class:list={[
-          "h-full w-full object-cover transition-transform group-hover:scale-105",
-          hero ? "duration-500" : "duration-300",
-        ]}
+        class="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
       />
     </div>
-    {hero && (
-      <div class="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent" />
-    )}
-    <div
-      class={
-        hero
-          ? "absolute inset-x-0 bottom-0 flex flex-col gap-2 p-4 text-white md:gap-3 md:p-8"
-          : "contents"
-      }
-    >
-      <div class="flex flex-wrap items-center gap-2">
-        {displayTags(post).map((tag, i) => (
-          <TagChip
-            name={tag.name}
-            variant={i === 0 ? "primary" : hero ? "overlay" : "muted"}
-          />
-        ))}
-        {!hero && (
-          <span class="text-xs text-muted-foreground">{date(post)}</span>
-        )}
+    <div class={hero ? "cover-copy" : "pt-4"}>
+      <div class="flex items-center gap-3 text-xs font-medium">
+        {category && <span class="kicker">{category.name}</span>}
+        <time
+          datetime={post.data.publishedDate}
+          class={hero ? "opacity-80" : "text-muted-foreground"}
+        >
+          {date(post)}
+        </time>
       </div>
-      <h2
-        class={
+      <Heading
+        class:list={[
+          "font-display font-extrabold tracking-tight text-balance",
           hero
-            ? "font-display text-2xl font-extrabold leading-[1.05] tracking-tight sm:text-3xl md:max-w-3xl md:text-4xl lg:text-5xl"
-            : "font-display text-lg font-bold leading-snug tracking-tight md:text-xl"
-        }
+            ? "cover-title"
+            : "mt-2 text-[1.65rem] leading-[1.09] group-hover:underline decoration-primary decoration-3 underline-offset-4",
+        ]}
       >
-        <span class:list={[!hero && "headline-underline"]}>{title}</span>
-      </h2>
-      <p
-        class={
-          hero
-            ? "hidden text-white/80 md:line-clamp-2 md:max-w-2xl"
-            : "line-clamp-2 text-sm text-muted-foreground"
-        }
-      >
-        {lead}
-      </p>
-      {hero && <span class="text-xs text-white/70">{date(post)}</span>}
+        {hero ? coverTitle : title}
+      </Heading>
+      {hero && (
+        <>
+          <p class="mt-4 leading-relaxed opacity-85">{lead}</p>
+          <span class="mt-7 inline-flex items-center gap-4 rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">
+            Διάβασε το άρθρο{" "}
+            <ArrowRight
+              size={18}
+              className="motion-safe:transition-transform group-hover:translate-x-1"
+            />
+          </span>
+        </>
+      )}
     </div>
   </article>
 </a>
+<style>
+  .cover {
+    display: grid;
+    background: var(--pitch);
+    color: var(--paper);
+    isolation: isolate;
+  }
+  .cover-copy {
+    padding: clamp(1.4rem, 3vw, 3rem);
+    position: relative;
+    overflow: hidden;
+  }
+  .cover-copy::before {
+    content: "";
+    position: absolute;
+    inset: auto -6rem -7rem auto;
+    width: 16rem;
+    aspect-ratio: 1;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.14;
+    box-shadow:
+      0 0 0 1rem var(--pitch),
+      0 0 0 calc(1rem + 2px) currentColor,
+      0 0 0 2rem var(--pitch),
+      0 0 0 calc(2rem + 2px) currentColor;
+    z-index: -1;
+  }
+  .cover-photo {
+    aspect-ratio: 16/9;
+  }
+  .cover-title {
+    margin-top: 1.25rem;
+    font-size: clamp(2rem, 3.8vw, 3.35rem);
+    line-height: 1.01;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 900px) {
+    .cover {
+      grid-template-columns: 45% 55%;
+    }
+    .cover-photo {
+      grid-column: 2;
+      grid-row: 1;
+      position: relative;
+      aspect-ratio: auto;
+    }
+    .cover-photo img {
+      position: absolute;
+      inset: 0;
+    }
+    .cover-copy {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: center;
+    }
+  }
+</style>

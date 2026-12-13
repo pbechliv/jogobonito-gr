@@ -20,11 +20,11 @@ export const TagsBar = (props: TagsBarProps) => {
   if (mainTags.length === 0 && secondaryTags.length === 0) return null;
 
   const linkClassName =
-    "font-display font-bold uppercase tracking-wide text-sm hover:text-secondary hover:underline decoration-primary decoration-2 underline-offset-4";
+    "font-display font-bold uppercase tracking-wide text-base hover:underline decoration-primary decoration-2 underline-offset-4";
 
   return (
     <div className={props.className}>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+      <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-1">
         {mainTags.map((tag) => (
           <a
             key={tag.slug}

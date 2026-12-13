@@ -30,20 +30,23 @@ const url = new URL("/post/" + post.id, Astro.site).href;
 <Layout {title} {lead} image={cover.src}>
   <article class="flex flex-col gap-6">
     <header class="mx-auto flex w-full max-w-3xl flex-col gap-4">
-      <div class="flex flex-wrap gap-2">
-        {displayTags(post).map((tag, i) => (
+      {displayTags(post)
+        .slice(0, 1)
+        .map((tag) => (
           <a
+            class="kicker self-start hover:underline"
             href={"/tag/" + tag.slug + "/1"}
-            class="transition-opacity hover:opacity-80"
           >
-            <TagChip name={tag.name} variant={i === 0 ? "primary" : "muted"} />
+            {tag.name}
           </a>
         ))}
-      </div>
-      <h1 class="font-display text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
+      <h1 class="font-display text-3xl font-extrabold leading-[1.05] tracking-tight text-balance md:text-6xl">
         {title}
       </h1>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-3 text-sm text-muted-foreground">
+      <p class="text-lg leading-relaxed text-muted-foreground md:text-xl">
+        {lead}
+      </p>
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-3 border-t border-border pt-4 text-sm text-muted-foreground">
         <img
           src="/nectarios.jpeg"
           width="40"
@@ -54,9 +57,9 @@ const url = new URL("/post/" + post.id, Astro.site).href;
         <span>Νεκτάριος Δαργάκης</span>
         <span aria-hidden="true">·</span>
         <time datetime={post.data.publishedDate}>{date(post)}</time>
-        <span aria-hidden="true">·</span>
-        <span>{duration}</span>
-        <ShareButtons client:load className="ml-auto" {url} {title} />
+        <span class="basis-full sm:hidden" aria-hidden="true"></span>
+        <span class="mr-auto sm:ml-2">{duration}</span>
+        <ShareButtons client:load className="sm:ml-auto" {url} {title} />
       </div>
     </header>
     <Image
@@ -65,14 +68,21 @@ const url = new URL("/post/" + post.id, Astro.site).href;
       widths={[480, 768, 1120, 1600]}
       sizes="(min-width:1152px) 1120px,100vw"
       priority
-      class="aspect-video w-full rounded-xl object-cover"
+      class="mx-auto aspect-video w-full max-w-[70rem] object-cover"
     />
-    <p class="mx-auto w-full max-w-3xl border-l-4 border-primary pl-4 text-lg font-medium text-muted-foreground md:text-xl">
-      {lead}
-    </p>
     <div class="mx-auto w-full max-w-3xl">
       <div class="prose prose-slate max-w-none dark:prose-invert">
         <Content />
+      </div>
+      <div class="mt-8 flex flex-wrap gap-2">
+        {displayTags(post).map((tag, i) => (
+          <a
+            href={"/tag/" + tag.slug + "/1"}
+            class="transition-opacity hover:opacity-80"
+          >
+            <TagChip name={tag.name} variant={i === 0 ? "primary" : "muted"} />
+          </a>
+        ))}
       </div>
       <div class="mt-8 flex items-center gap-3">
         <span class="text-sm font-medium text-muted-foreground">

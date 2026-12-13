@@ -14,7 +14,7 @@ export const Footer = (props: FooterProps) => {
     <footer className="mt-12">
       <div className="h-1 bg-linear-to-r from-primary to-secondary" />
       <div className="bg-muted dark:bg-card">
-        <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 py-8 text-center md:grid md:grid-cols-3 md:items-start md:gap-8 md:text-left">
+        <div className="mx-auto flex max-w-[79rem] lg:px-8 flex-col items-center gap-6 px-4 py-8 text-center md:grid md:grid-cols-3 md:items-start md:gap-8 md:text-left">
           <div className="flex flex-col items-center gap-3 md:items-start">
             <a href="/" aria-label="Αρχική σελίδα">
               <Logo className="h-6 w-auto text-foreground" />

@@ -184,3 +184,65 @@ test("tables, covers and embeds fit narrow pages in both themes", async ({
     if (width === 1366) expect(layout.cellHeight).toBe(76);
   }
 });
+
+test("search matches Greek names without accents", async ({ page }) => {
+  await page.getByRole("button", { name: "Αναζήτηση" }).click();
+  await page.getByRole("searchbox").fill("σοκρατες");
+  await page
+    .getByRole("dialog")
+    .getByRole("link", { name: /Κορίνθιανς και/ })
+    .click();
+  await expect(page.locator("main h1")).toContainText("Σόκρατες");
+});
+
+test("fuzzy archive search finds a misspelled Greek name", async ({ page }) => {
+  await page.getByRole("button", { name: "Αναζήτηση" }).click();
+  await page.getByRole("searchbox").fill("σοκρταες");
+  await expect(
+    page.getByRole("dialog").getByRole("link", { name: /Κορίνθιανς και/ }),
+  ).toBeVisible();
+});
+
+test("clearing archive search returns focus to the input", async ({ page }) => {
+  await page.getByRole("button", { name: "Αναζήτηση" }).click();
+  const field = page.getByRole("searchbox");
+  await field.fill("σοκρα");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Εκκαθάριση αναζήτησης" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("");
+});
+
+test("mobile menu filters topics, marks the active section and resets on close", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await page.goto(origin + "/tag/podosfairo/1");
+  const trigger = page.getByRole("button", { name: "Κατηγορίες" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog");
+  const current = dialog.getByRole("link", { name: "Ποδόσφαιρο" });
+  await expect(current).toHaveAttribute("aria-current", "location");
+  await expect(current).toHaveCSS("text-decoration-line", "underline");
+  const filter = dialog.getByRole("searchbox");
+  await expect(filter).not.toBeFocused();
+  await dialog
+    .getByRole("link", { name: "Instagram" })
+    .scrollIntoViewIfNeeded();
+  await expect(filter).toBeInViewport();
+  await filter.fill("σοκρταες");
+  const topic = dialog.getByRole("link", { name: "Σόκρατες" });
+  await expect(topic).toBeInViewport();
+  await filter.fill("xxxxxx");
+  await expect(dialog.getByRole("status")).toContainText("Δεν βρέθηκαν");
+  await dialog.getByRole("button", { name: "Κλείσιμο" }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(filter).toHaveValue("");
+  await topic.click();
+  await expect(page.locator("main h1")).toHaveText("Σόκρατες");
+});

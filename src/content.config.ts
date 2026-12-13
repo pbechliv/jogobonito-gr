@@ -25,6 +25,7 @@ const posts = defineCollection({
     z.object({
       slug,
       title: z.string().trim().min(1),
+      coverTitle: z.string().trim().min(1).optional(),
       lead: z.string().trim().min(1),
       publishedDate: z.preprocess(
         (value) =>

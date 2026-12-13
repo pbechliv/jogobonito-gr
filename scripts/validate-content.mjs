@@ -52,6 +52,11 @@ for (const type of ["tags", "posts"]) {
       tagSlugs.add(data.slug);
       continue;
     }
+    if (
+      data.coverTitle !== undefined &&
+      (typeof data.coverTitle !== "string" || !data.coverTitle.trim())
+    )
+      throw Error("Invalid cover title: " + path);
     const date = data.publishedDate;
     if (
       typeof date !== "string" ||

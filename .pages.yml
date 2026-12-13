@@ -26,6 +26,7 @@ content:
         description: Χρησιμοποιήστε μικρά λατινικά γράμματα, αριθμούς και παύλες. Μην αλλάζετε τον σύνδεσμο μετά τη δημοσίευση.
         type: string
         required: true
+      - { name: coverTitle, label: Τίτλος εξωφύλλου, type: string }
       - { name: lead, label: Εισαγωγή, type: text, required: true }
       - name: publishedDate
         label: Ημερομηνία άρθρου
