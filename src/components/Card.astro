@@ -5,8 +5,9 @@ import { date, displayTags, type Article } from "@jogo/lib/blog";
 interface Props {
   post: Article;
   hero?: boolean;
+  priority?: boolean;
 }
-const { post, hero = false } = Astro.props;
+const { post, hero = false, priority = hero } = Astro.props;
 const { title, lead, mainImage, mainImageAlt, slug } = post.data;
 ---
 
@@ -32,8 +33,11 @@ const { title, lead, mainImage, mainImageAlt, slug } = post.data;
             ? "(min-width:1152px) 1120px,100vw"
             : "(min-width:1024px) 360px,(min-width:768px) 50vw,100vw"
         }
-        priority={hero}
-        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+        priority={priority}
+        class:list={[
+          "h-full w-full object-cover transition-transform group-hover:scale-105",
+          hero ? "duration-500" : "duration-300",
+        ]}
       />
     </div>
     {hero && (
@@ -60,8 +64,8 @@ const { title, lead, mainImage, mainImageAlt, slug } = post.data;
       <h2
         class={
           hero
-            ? "font-display text-2xl font-extrabold leading-tight sm:text-3xl md:max-w-3xl md:text-4xl lg:text-5xl"
-            : "font-display text-lg font-bold leading-snug md:text-xl"
+            ? "font-display text-2xl font-extrabold leading-[1.05] tracking-tight sm:text-3xl md:max-w-3xl md:text-4xl lg:text-5xl"
+            : "font-display text-lg font-bold leading-snug tracking-tight md:text-xl"
         }
       >
         <span class:list={[!hero && "headline-underline"]}>{title}</span>

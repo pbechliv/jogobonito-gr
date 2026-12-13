@@ -13,16 +13,18 @@ const hero = !tag && page === 1 && posts.length > 0;
   <div class="flex flex-col gap-10">
     {tag && (
       <header class="border-b-4 border-primary py-6 md:py-10">
-        <h1 class="font-display text-3xl font-extrabold uppercase md:text-5xl">
+        <h1 class="font-display text-3xl font-extrabold uppercase tracking-tight md:text-5xl">
           {tag.name}
         </h1>
-        <p class="mt-2 text-sm text-muted-foreground">{total} άρθρα</p>
+        <p class="mt-2 text-sm text-muted-foreground">
+          {total} {total === 1 ? "άρθρο" : "άρθρα"}
+        </p>
       </header>
     )}
     {hero && <Card post={posts[0]} hero />}
     <div class="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-      {posts.slice(hero ? 1 : 0).map((post) => (
-        <Card post={post} />
+      {posts.slice(hero ? 1 : 0).map((post, index) => (
+        <Card post={post} priority={!hero && index === 0} />
       ))}
     </div>
     <Pagination totalPosts={total} page={page} slug={slug} />

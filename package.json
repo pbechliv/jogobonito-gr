@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "verify": "node scripts/verify-site.mjs",
     "test": "node --test scripts/*.test.mjs",
-    "test:browser": "playwright test scripts/site.spec.mjs --workers=1"
+    "test:browser": "playwright test scripts/site.spec.mjs --workers=1",
+    "verify:host": "node scripts/verify-host.mjs"
   },
   "engines": {
     "node": ">=24"

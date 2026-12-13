@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { articleLinks, validateMarkdown } from "./src/lib/markdown.mjs";
 
 export default defineConfig({
-  site: "https://jogobonito.gr",
+  site: "https://www.jogobonito.gr",
   output: "static",
   trailingSlash: "never",
   build: { format: "file" },

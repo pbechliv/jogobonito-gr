@@ -82,13 +82,42 @@ export function embedFor(href) {
 // Use standalone provider links for visual editing. Never accept iframe HTML.
 export function articleLinks() {
   return (tree) =>
-    visit(tree, "element", (node) => {
+    visit(tree, "element", (node, index, parent) => {
+      // Keep native table layout while containing wide columns on phones.
+      if (node.tagName === "table") {
+        parent.children[index] = {
+          type: "element",
+          tagName: "div",
+          properties: { className: ["table-scroll"] },
+          children: [node],
+        };
+        return;
+      }
+      // Match the source article's paragraph spacing in non-empty cells.
+      if (
+        (node.tagName === "td" || node.tagName === "th") &&
+        node.children.length
+      ) {
+        node.children = [
+          {
+            type: "element",
+            tagName: "p",
+            properties: {},
+            children: node.children,
+          },
+        ];
+      }
       if (node.tagName === "a")
         Object.assign(node.properties, {
           target: "_blank",
           rel: ["noopener", "noreferrer"],
         });
-      if (node.tagName !== "p" || node.children.length !== 1) return;
+      if (
+        node.tagName !== "p" ||
+        parent.type !== "root" ||
+        node.children.length !== 1
+      )
+        return;
       const a = node.children[0];
       if (a.tagName !== "a" || !a.properties.href?.startsWith("https://"))
         return;

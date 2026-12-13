@@ -32,7 +32,10 @@ const url = new URL("/post/" + post.id, Astro.site).href;
     <header class="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <div class="flex flex-wrap gap-2">
         {displayTags(post).map((tag, i) => (
-          <a href={"/tag/" + tag.slug + "/1"} class="hover:opacity-80">
+          <a
+            href={"/tag/" + tag.slug + "/1"}
+            class="transition-opacity hover:opacity-80"
+          >
             <TagChip name={tag.name} variant={i === 0 ? "primary" : "muted"} />
           </a>
         ))}
@@ -40,7 +43,7 @@ const url = new URL("/post/" + post.id, Astro.site).href;
       <h1 class="font-display text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
         {title}
       </h1>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-3 text-sm text-muted-foreground">
         <img
           src="/nectarios.jpeg"
           width="40"
@@ -48,8 +51,10 @@ const url = new URL("/post/" + post.id, Astro.site).href;
           class="rounded-full"
           alt="Νεκτάριος Δαργάκης"
         />
-        <span>Νεκτάριος Δαργάκης</span> ·{" "}
-        <time datetime={post.data.publishedDate}>{date(post)}</time> ·
+        <span>Νεκτάριος Δαργάκης</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={post.data.publishedDate}>{date(post)}</time>
+        <span aria-hidden="true">·</span>
         <span>{duration}</span>
         <ShareButtons client:load className="ml-auto" {url} {title} />
       </div>
@@ -70,7 +75,9 @@ const url = new URL("/post/" + post.id, Astro.site).href;
         <Content />
       </div>
       <div class="mt-8 flex items-center gap-3">
-        <span class="text-sm text-muted-foreground">Κοινοποίηση:</span>
+        <span class="text-sm font-medium text-muted-foreground">
+          Κοινοποίηση:
+        </span>
         <ShareButtons client:visible {url} {title} />
       </div>
     </div>
@@ -79,7 +86,7 @@ const url = new URL("/post/" + post.id, Astro.site).href;
         <h2 class="mb-6 font-display text-2xl font-extrabold tracking-tight">
           Σχετικά άρθρα
         </h2>
-        <div class="grid gap-6 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3">
           {recommendations.map((p) => (
             <Card post={p} />
           ))}

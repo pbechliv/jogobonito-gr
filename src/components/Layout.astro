@@ -127,7 +127,7 @@ const canonical = new URL(
   <body class="font-sans">
     <div class="flex min-h-screen flex-col">
       <Header tags={tags} client:load />
-      <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main class="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-10">
         <slot />
       </main>
       <Footer tags={tags} />
@@ -139,9 +139,12 @@ const canonical = new URL(
     --font-inter: "Inter Variable";
     --font-roboto-condensed: "Roboto Condensed Variable";
   }
-  .prose table {
-    display: block;
+  .prose .table-scroll {
     overflow-x: auto;
+    margin-block: 1.75em;
+  }
+  .prose .table-scroll table {
+    margin: 0;
   }
   .prose thead:has(th:empty):not(:has(th:not(:empty))) {
     display: none;

@@ -61,7 +61,7 @@ test("copy link success and permission denial", async ({ page }) => {
   await button.click();
   await expect(page.getByText("Αντιγράφηκε!")).toBeVisible();
   expect(await page.evaluate(() => window.copied)).toBe(
-    "https://jogobonito.gr" + post,
+    "https://www.jogobonito.gr" + post,
   );
   await page.evaluate(() => {
     navigator.clipboard.writeText = async () => {
@@ -101,4 +101,86 @@ test("404 links back to a single homepage hero and unique articles", async ({
   await expect(page.locator("main article").first()).toHaveClass(/relative/);
   await articles.first().click();
   await expect(page).toHaveURL(origin + links[0]);
+});
+
+test("article sharing uses the public canonical URL even on preview", async ({
+  page,
+}) => {
+  const canonical = "https://www.jogobonito.gr" + post;
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    canonical,
+  );
+  const title = await page.locator("main h1").innerText();
+  for (const [provider, key] of [
+    ["Facebook", "u"],
+    ["X", "url"],
+  ]) {
+    const links = page.getByRole("link", {
+      name: "Κοινοποίηση στο " + provider,
+    });
+    await expect(links).toHaveCount(2);
+    for (const a of await links.all()) {
+      const url = new URL(await a.getAttribute("href"));
+      expect(url.searchParams.get(key)).toBe(canonical);
+      if (provider === "X") expect(url.searchParams.get("text")).toBe(title);
+      await expect(a).toHaveAttribute("rel", /noopener/);
+    }
+  }
+});
+
+test("mobile navigation reaches a tag and an article after refresh", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Κατηγορίες" }).click();
+  await page.getByRole("dialog").locator('a[href="/tag/podosfairo/1"]').click();
+  await expect(page).toHaveURL(origin + "/tag/podosfairo/1");
+  await page.reload();
+  await expect(page.locator("main h1")).toHaveText("Ποδόσφαιρο");
+  const article = page.locator('main a[href^="/post/"]').first();
+  const href = await article.getAttribute("href");
+  await article.click();
+  await page.reload();
+  await expect(page).toHaveURL(origin + href);
+  await expect(page.locator("main article h1")).toBeVisible();
+  await page.locator('header a[href="/"]').first().click();
+  await expect(page).toHaveURL(origin + "/");
+});
+
+test("tables, covers and embeds fit narrow pages in both themes", async ({
+  page,
+}) => {
+  const article = "arsenal-oi-invincibles-toy-bengker-paramenoyn-monadikoi";
+  for (const [width, height, colorScheme] of [
+    [320, 720, "light"],
+    [390, 844, "dark"],
+    [1366, 900, "light"],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ colorScheme });
+    await page.goto(origin + "/post/" + article);
+    await page.evaluate(() => document.fonts.ready);
+    const layout = await page.evaluate(() => {
+      const body = document.querySelector(".prose");
+      return {
+        theme: document.documentElement.classList.contains("dark"),
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        topPadding: getComputedStyle(document.querySelector("main")).paddingTop,
+        cellHeight: body.querySelector("td").offsetHeight,
+        fits: [...body.querySelectorAll(".table-scroll,iframe,img")].every(
+          (e) => e.offsetWidth <= body.offsetWidth,
+        ),
+        tables: body.querySelectorAll(".table-scroll table").length,
+      };
+    });
+    expect(layout).toMatchObject({
+      theme: colorScheme === "dark",
+      overflow: 0,
+      topPadding: "24px",
+      fits: true,
+      tables: 2,
+    });
+    if (width === 1366) expect(layout.cellHeight).toBe(76);
+  }
 });

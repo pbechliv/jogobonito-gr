@@ -23,6 +23,8 @@ pnpm preview
 
 `pnpm build` validates the source, generates `dist/`, then checks links, media, metadata, pagination and related posts. Run `pnpm exec playwright install chromium` once and `pnpm test:browser` after building to exercise the generated HTML without loading external services.
 
+With `pnpm preview` running, use `pnpm verify:host` in another terminal to check HTTP responses for the static pages, assets and missing routes. Pass the matching Vercel preview URL as an argument to check redirects and preview indexing restrictions as well. This command expects the preview to be built from the same revision as the local `dist/`.
+
 ## Editing
 
 - Configure the editor in `.pages.yml`. Keep the post and tag slugs equal to the filenames without extensions.
