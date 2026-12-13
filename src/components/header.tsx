@@ -10,6 +10,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 interface HeaderProps {
   tags: Tag[];
+  onThemeChange?: (theme: string) => void;
 }
 
 export const Header = (props: HeaderProps) => {
@@ -38,10 +39,13 @@ export const Header = (props: HeaderProps) => {
             <Logo className="h-6 w-auto text-foreground transition-[height] duration-200 md:h-8 md:group-data-[scrolled]:h-7" />
           </Link>
 
-          <TagsBar tags={props.tags} className="hidden min-w-0 flex-1 md:block" />
+          <TagsBar
+            tags={props.tags}
+            className="hidden min-w-0 flex-1 md:block"
+          />
 
           <div className="ml-auto flex shrink-0 items-center gap-1 md:ml-0">
-            <ThemeToggle />
+            <ThemeToggle onThemeChange={props.onThemeChange} />
             <NavDialog tags={props.tags} className="md:hidden" />
           </div>
         </div>

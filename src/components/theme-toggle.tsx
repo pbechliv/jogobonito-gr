@@ -10,8 +10,13 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 
-export const ThemeToggle = () => {
-  const { setTheme } = useTheme();
+export const ThemeToggle = ({
+  onThemeChange,
+}: {
+  onThemeChange?: (theme: string) => void;
+}) => {
+  const theme = useTheme();
+  const setTheme = onThemeChange ?? theme.setTheme;
 
   return (
     <DropdownMenu>

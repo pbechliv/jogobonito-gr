@@ -41,7 +41,7 @@ Queries are assembled from reusable GraphQL field fragments exported as template
 
 ### Tag System
 
-Tags have an `isMain` boolean. Main tags display in a fixed order defined in `src/lib/main-tag-names-sorted.ts`. Secondary tags sort alphabetically by Greek locale. On desktop they appear in a Popover dropdown; on mobile in tabbed Sheet drawer.
+Tags have an `isMain` boolean. Main tags display in a fixed slug order defined in `src/lib/sort-tags.ts`. Secondary tags sort alphabetically by Greek locale. On desktop they appear in a Popover dropdown; on mobile in tabbed Sheet drawer.
 
 ### Styling & Theming
 

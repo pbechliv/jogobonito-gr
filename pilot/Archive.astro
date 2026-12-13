@@ -1,0 +1,48 @@
+---
+import Layout from "./Layout.astro";
+import Card from "./Card.astro";
+import { archive, tags } from "./blog";
+import { PAGE_SIZE } from "@jogo/lib/page-size";
+type Props = ReturnType<typeof archive>[number] & { slug?: string };
+const { posts, total, page, slug } = Astro.props;
+const tag = tags.find((t) => t.slug === slug);
+const hero = !tag && page === 1 && posts.length > 0;
+const pages = Math.ceil(total / PAGE_SIZE);
+---
+
+<Layout>
+  <div class="flex flex-col gap-10">
+    {tag && (
+      <header class="border-b-4 border-primary py-6 md:py-10">
+        <h1 class="font-display text-3xl font-extrabold uppercase md:text-5xl">
+          {tag.name}
+        </h1>
+        <p class="mt-2 text-sm text-muted-foreground">{total} άρθρα</p>
+      </header>
+    )}
+    {hero && <Card post={posts[0]} hero />}
+    <div class="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+      {posts.slice(hero ? 1 : 0).map((post) => (
+        <Card post={post} />
+      ))}
+    </div>
+    {pages > 1 && (
+      <nav
+        aria-label="Πλοήγηση σελίδων"
+        class="flex flex-wrap justify-center gap-2"
+      >
+        {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+          <a
+            class="grid size-11 place-items-center rounded-md border font-bold aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
+            aria-current={page === n ? "page" : undefined}
+            href={
+              slug ? "/tag/" + slug + "/" + n : n === 1 ? "/" : "/page/" + n
+            }
+          >
+            {n}
+          </a>
+        ))}
+      </nav>
+    )}
+  </div>
+</Layout>

@@ -1,0 +1,115 @@
+import { visit } from "unist-util-visit";
+
+export function validateMarkdown() {
+  return (tree, file) => {
+    let words = 0;
+    visit(tree, (node, _index, parent) => {
+      if (
+        node.type === "text" &&
+        !(
+          parent?.type === "link" &&
+          parent.url.startsWith("https://") &&
+          embedFor(parent.url)
+        )
+      )
+        words += node.value.split(/\s+/).filter(Boolean).length;
+      if (node.type === "html")
+        throw Error("Raw HTML is unsupported. Use a provider link.");
+      if (
+        node.type === "image" &&
+        !/^\.\.\/\.\.\/assets\/images\/posts\/[\w.-]+\.(?:png|webp|jpe?g|gif)$/i.test(
+          node.url,
+        )
+      )
+        throw Error("Invalid article image path: " + node.url);
+      if (
+        ["link", "definition"].includes(node.type) &&
+        !/^(?:https?:\/\/|mailto:|\/|#)/i.test(node.url)
+      )
+        throw Error("Unsupported link protocol");
+    });
+    file.data.astro.frontmatter.words = words;
+  };
+}
+
+export function embedFor(href) {
+  const url = new URL(href);
+  if (url.username || url.password || url.protocol !== "https:") return;
+  const video =
+    url.host === "youtu.be"
+      ? url.pathname.slice(1)
+      : url.host === "www.youtube.com" && url.pathname === "/watch"
+        ? url.searchParams.get("v")
+        : null;
+  if (video && /^[a-zA-Z0-9_-]{11}$/.test(video)) {
+    return {
+      title: "YouTube",
+      src: "https://www.youtube.com/embed/" + video,
+      link: href,
+    };
+  }
+  if (url.host === "www.facebook.com" && url.pathname.includes("/posts/")) {
+    return {
+      title: "Facebook",
+      src:
+        "https://www.facebook.com/plugins/post.php?href=" +
+        encodeURIComponent(href) +
+        "&width=500",
+      link: href,
+    };
+  }
+  if (
+    url.origin === "https://www.youtube.com" &&
+    /^\/embed\/[\w-]{11}$/.test(url.pathname)
+  ) {
+    return {
+      title: "YouTube",
+      src: url.href,
+      link: "https://www.youtube.com/watch?v=" + url.pathname.slice(7),
+    };
+  }
+  if (
+    url.origin === "https://www.facebook.com" &&
+    url.pathname === "/plugins/post.php"
+  ) {
+    const link = url.searchParams.get("href");
+    if (!link || new URL(link).origin !== "https://www.facebook.com")
+      throw Error("Invalid Facebook post");
+    return { title: "Facebook", src: url.href, link };
+  }
+}
+
+// Use standalone provider links for visual editing. Never accept iframe HTML.
+export function articleLinks() {
+  return (tree) =>
+    visit(tree, "element", (node) => {
+      if (node.tagName === "a")
+        Object.assign(node.properties, {
+          target: "_blank",
+          rel: ["noopener", "noreferrer"],
+        });
+      if (node.tagName !== "p" || node.children.length !== 1) return;
+      const a = node.children[0];
+      if (a.tagName !== "a" || !a.properties.href?.startsWith("https://"))
+        return;
+      const embed = embedFor(a.properties.href);
+      if (!embed) return;
+      a.properties.href = embed.link;
+      node.tagName = "figure";
+      node.children.unshift({
+        type: "element",
+        tagName: "iframe",
+        properties: {
+          src: embed.src,
+          title: embed.title,
+          loading: "lazy",
+          allowFullScreen: true,
+          className:
+            embed.title === "YouTube" ? "w-full aspect-video" : "max-w-full",
+          width: embed.title === "Facebook" ? 500 : undefined,
+          height: embed.title === "Facebook" ? 355 : undefined,
+        },
+        children: [],
+      });
+    });
+}

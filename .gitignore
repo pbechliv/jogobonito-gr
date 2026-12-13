@@ -30,3 +30,8 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# Astro pilot
+/.astro/
+/dist/
+/test-results/
+/playwright-report/

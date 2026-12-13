@@ -1,0 +1,96 @@
+---
+import { Image, getImage } from "astro:assets";
+import { render } from "astro:content";
+import { articles, related, displayTags, date } from "../../blog";
+import Layout from "../../Layout.astro";
+import Card from "../../Card.astro";
+import { TagChip } from "@jogo/components/tag-chip";
+import { ShareButtons } from "@jogo/components/share-buttons";
+
+export function getStaticPaths() {
+  return articles.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+const { post } = Astro.props;
+const { title, lead, mainImage, mainImageAlt } = post.data;
+const { Content, remarkPluginFrontmatter } = await render(post);
+const minutes = Math.max(
+  1,
+  Math.round(
+    (remarkPluginFrontmatter.words + lead.trim().split(/\s+/).length) / 200,
+  ),
+);
+const recommendations = related(post);
+const cover = await getImage({
+  src: mainImage,
+  width: Math.min(1200, mainImage.width),
+  format: "jpg",
+});
+const url = new URL("/post/" + post.id, Astro.site).href;
+---
+
+<Layout {title} {lead} image={cover.src}>
+  <article class="flex flex-col gap-6">
+    <header class="mx-auto flex w-full max-w-3xl flex-col gap-4">
+      <div class="flex flex-wrap gap-2">
+        {displayTags(post).map((tag, i) => (
+          <a href={"/tag/" + tag.slug + "/1"} class="hover:opacity-80">
+            <TagChip name={tag.name} variant={i === 0 ? "primary" : "muted"} />
+          </a>
+        ))}
+      </div>
+      <h1 class="font-display text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">
+        {title}
+      </h1>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
+        <img
+          src="/nectarios.jpeg"
+          width="40"
+          height="40"
+          class="rounded-full"
+          alt="Νεκτάριος Δαργάκης"
+        />
+        <span>Νεκτάριος Δαργάκης</span> ·{" "}
+        <time datetime={post.data.publishedDate}>{date(post)}</time> ·
+        <span>
+          {minutes} {minutes === 1 ? "λεπτό" : "λεπτά"} ανάγνωσης
+        </span>
+        <ShareButtons client:load className="ml-auto" {url} {title} />
+      </div>
+    </header>
+    <Image
+      src={mainImage}
+      alt={mainImageAlt || title}
+      widths={[480, 768, 1120, 1600]}
+      sizes="(min-width:1152px) 1120px,100vw"
+      priority
+      class="aspect-video w-full rounded-xl object-cover"
+    />
+    <p class="mx-auto w-full max-w-3xl border-l-4 border-primary pl-4 text-lg font-medium text-muted-foreground md:text-xl">
+      {lead}
+    </p>
+    <div class="mx-auto w-full max-w-3xl">
+      <div class="prose prose-slate max-w-none dark:prose-invert">
+        <Content />
+      </div>
+      <div class="mt-8 flex items-center gap-3">
+        <span class="text-sm text-muted-foreground">Κοινοποίηση:</span>
+        <ShareButtons client:visible {url} {title} />
+      </div>
+    </div>
+    {recommendations.length > 0 && (
+      <section class="mt-6 border-t border-border pt-8">
+        <h2 class="mb-6 font-display text-2xl font-extrabold tracking-tight">
+          Σχετικά άρθρα
+        </h2>
+        <div class="grid gap-6 sm:grid-cols-3">
+          {recommendations.map((p) => (
+            <Card post={p} />
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+</Layout>

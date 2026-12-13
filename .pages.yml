@@ -1,0 +1,72 @@
+settings:
+  content:
+    merge: true
+media:
+  input: src/assets/images/posts
+  output: ../../assets/images/posts
+  extensions: [jpg, jpeg, png, webp, gif]
+  maxsize: 8MB
+  rename: random
+content:
+  - name: posts
+    label: Άρθρα
+    type: collection
+    path: src/content/posts
+    filename: { template: "{primary}.md", field: false }
+    subfolders: false
+    operations: { rename: false, delete: false }
+    view:
+      primary: slug
+      fields: [title, publishedDate]
+    fields:
+      - { name: title, label: Τίτλος, type: string, required: true }
+      - name: slug
+        label: Σύνδεσμος
+        pattern: "^[a-z0-9][a-z0-9-]*$"
+        description: Χρησιμοποιήστε μικρά λατινικά γράμματα, αριθμούς και παύλες. Μην αλλάζετε τον σύνδεσμο μετά τη δημοσίευση.
+        type: string
+        required: true
+      - { name: lead, label: Εισαγωγή, type: text, required: true }
+      - name: publishedDate
+        label: Ημερομηνία άρθρου
+        description: Η ημερομηνία δεν προγραμματίζει τη δημοσίευση.
+        type: date
+        required: true
+        options: { format: yyyy-MM-dd }
+      - { name: mainImage, label: Κεντρική εικόνα, type: image, required: true }
+      - { name: mainImageAlt, label: Περιγραφή εικόνας, type: string }
+      - name: tags
+        label: Κατηγορίες
+        type: reference
+        required: true
+        options:
+          collection: tags
+          multiple: true
+          value: "{slug}"
+          label: "{name}"
+      - name: body
+        label: Κείμενο
+        description: Για βίντεο YouTube ή ανάρτηση Facebook, βάλτε τον σύνδεσμο σε ξεχωριστή παράγραφο.
+        type: rich-text
+        required: true
+        options:
+          format: markdown
+          snippets:
+            - label: YouTube
+              source: "[YouTube](https://www.youtube.com/embed/VIDEO_ID)"
+  - name: tags
+    label: Κατηγορίες
+    type: collection
+    path: src/content/tags
+    filename: { template: "{primary}.json", field: false }
+    subfolders: false
+    operations: { rename: false, delete: false }
+    view: { primary: slug, fields: [name, slug] }
+    fields:
+      - { name: name, label: Όνομα, type: string, required: true }
+      - name: slug
+        label: Σύνδεσμος
+        type: string
+        required: true
+        pattern: "^[a-z0-9][a-z0-9-]*$"
+      - { name: isMain, label: Βασική κατηγορία, type: boolean, default: false }

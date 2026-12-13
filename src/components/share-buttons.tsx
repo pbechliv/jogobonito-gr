@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Link2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface ShareButtonsProps {
   url: string;
@@ -13,12 +13,18 @@ const buttonClassName =
   "flex h-10 w-10 items-center justify-center rounded-full border border-border transition-colors hover:bg-muted";
 
 export const ShareButtons = (props: ShareButtonsProps) => {
-  const [isCopied, setIsCopied] = useState(false);
-
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const copyLink = async () => {
-    await navigator.clipboard.writeText(props.url);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
+    window.clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(props.url);
+      setStatus("copied");
+      timer.current = window.setTimeout(() => setStatus("idle"), 2000);
+    } catch {
+      setStatus("failed");
+    }
   };
 
   return (
@@ -51,15 +57,23 @@ export const ShareButtons = (props: ShareButtonsProps) => {
         aria-label="Αντιγραφή συνδέσμου"
         className={`${buttonClassName} cursor-pointer`}
       >
-        {isCopied ? (
+        {status === "copied" ? (
           <Check className="h-4 w-4 text-secondary" />
         ) : (
           <Link2 className="h-4 w-4" />
         )}
       </button>
-      {isCopied && (
-        <span className="text-xs text-muted-foreground">Αντιγράφηκε!</span>
-      )}
+      <span
+        role="status"
+        className="text-xs text-muted-foreground empty:hidden"
+      >
+        {status === "copied" && "Αντιγράφηκε!"}
+        {status === "failed" && (
+          <a className="underline" href={props.url}>
+            Αντιγράψτε τον σύνδεσμο χειροκίνητα
+          </a>
+        )}
+      </span>
     </div>
   );
 };

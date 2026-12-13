@@ -1,0 +1,97 @@
+---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/roboto-condensed";
+import "../src/styles/globals.css";
+import Navigation from "./Navigation";
+import { Footer } from "@jogo/components/footer";
+import { tags } from "./blog";
+interface Props {
+  title?: string;
+  lead?: string;
+  image?: string;
+}
+const {
+  title = "jogobonito.gr",
+  lead = "Jogo Bonito σημαίνει «όμορφο παιχνίδι». Σελίδα αφιερωμένη στο ποδόσφαιρο, στο μπάσκετ και στα άλλα σπορ, μέσα και έξω από τους αγωνιστικούς χώρους.",
+  image,
+} = Astro.props;
+const canonical = new URL(
+  Astro.url.pathname.replace(/^(\/index)?\.html$/, "/").replace(/\.html$/, ""),
+  Astro.site,
+);
+---
+
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <script is:inline>
+      (() => {
+        const system = matchMedia("(prefers-color-scheme: dark)");
+        let choice = "system";
+        try { choice = localStorage.getItem("theme") || choice; } catch {}
+        function apply() {
+          const dark = choice === "dark" || (choice === "system" && system.matches);
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        }
+        apply();
+        system.addEventListener("change", apply);
+        window.addEventListener("jogo-theme", event => {
+          choice = event.detail;
+          try { localStorage.setItem("theme", choice); } catch {}
+          apply();
+        });
+        window.addEventListener("storage", event => {
+          if (event.key === "theme") {
+            choice = event.newValue || "system";
+            apply();
+          }
+        });
+      })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={lead} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={lead} />
+    <meta property="og:type" content={image ? "article" : "website"} />
+    <meta property="og:locale" content="el_GR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {image && (
+      <meta property="og:image" content={new URL(image, Astro.site).href} />
+    )}
+    {image && (
+      <meta name="twitter:image" content={new URL(image, Astro.site).href} />
+    )}
+    <link rel="icon" href="/icon-192.png" />
+  </head>
+  <body class="font-sans">
+    <div class="flex min-h-screen flex-col">
+      <Navigation tags={tags} client:load />
+      <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+        <slot />
+      </main>
+      <Footer tags={tags} />
+    </div>
+  </body>
+</html>
+<style is:global>
+  :root {
+    --font-inter: "Inter Variable";
+    --font-roboto-condensed: "Roboto Condensed Variable";
+  }
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+  .prose thead:has(th:empty):not(:has(th:not(:empty))) {
+    display: none;
+  }
+  .prose iframe {
+    border: none;
+  }
+</style>
