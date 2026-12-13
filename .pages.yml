@@ -43,7 +43,7 @@ content:
           collection: tags
           multiple: true
           value: "{slug}"
-          label: "{name}"
+          label: "{fields.name}"
       - name: body
         label: Κείμενο
         description: Για βίντεο YouTube ή ανάρτηση Facebook, βάλτε τον σύνδεσμο σε ξεχωριστή παράγραφο.
