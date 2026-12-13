@@ -14,6 +14,26 @@ const pages = files
   .filter((path) => path.endsWith(".html") && path !== "/404.html")
   .map((path) => (path === "/index.html" ? "/" : path.slice(0, -5)));
 
+// Vite fingerprints can differ between a local build and the deployment.
+// Discover images, srcsets, styles, fonts and island chunks from the host.
+const assets = new Set(
+  files.filter(
+    (path) => !path.endsWith(".html") && !path.startsWith("/_astro/"),
+  ),
+);
+const queue = [...assets];
+function discover(text, path) {
+  for (const [asset] of text.matchAll(
+    /\/_astro\/[\w.-]+|\.\/[\w-]+\.[\w-]+\.js\b/g,
+  )) {
+    const target = new URL(asset, origin + path).pathname;
+    if (target.startsWith("/_astro/") && !assets.has(target)) {
+      assets.add(target);
+      queue.push(target);
+    }
+  }
+}
+
 async function request(path) {
   const response = await fetch(origin + path, {
     redirect: "manual",
@@ -21,6 +41,7 @@ async function request(path) {
   });
   assert.equal(response.status, 200, path);
   const html = await response.text();
+  discover(html, path);
   assert.ok(
     html.includes('rel="canonical" href="' + site + path + '"'),
     "Wrong canonical: " + path,
@@ -50,28 +71,34 @@ async function redirect(path, destination) {
   assert.fail("Redirect loop or wrong target: " + path);
 }
 
-const assets = files.filter((path) => !path.endsWith(".html"));
-const queue = [...pages, ...assets];
-async function crawl() {
-  while (queue.length) {
-    const path = queue.shift();
-    if (pages.includes(path)) await request(path);
-    else {
-      const res = await fetch(origin + path, {
-        method: "HEAD",
-        redirect: "manual",
-        signal: AbortSignal.timeout(15000),
-      });
-      assert.equal(res.status, 200, path);
-      assert.doesNotMatch(
-        res.headers.get("content-type") ?? "",
-        /text\/html/,
-        path,
-      );
-    }
-  }
+async function checkAsset(path) {
+  const bundle = /\.(css|js)$/.test(path);
+  const res = await fetch(origin + path, {
+    method: bundle ? "GET" : "HEAD",
+    redirect: "manual",
+    signal: AbortSignal.timeout(15000),
+  });
+  assert.equal(res.status, 200, path);
+  assert.doesNotMatch(
+    res.headers.get("content-type") ?? "",
+    /text\/html/,
+    path,
+  );
+  if (bundle) discover(await res.text(), path);
 }
-await Promise.all(Array.from({ length: 4 }, crawl));
+
+async function crawl(paths, check) {
+  async function worker() {
+    while (paths.length) await check(paths.shift());
+  }
+  await Promise.all(Array.from({ length: 4 }, worker));
+}
+await crawl([...pages], request);
+assert.ok(
+  queue.some((path) => path.endsWith(".css")),
+  "No stylesheets found",
+);
+await crawl(queue, checkAsset);
 const tag = pages.find(
   (path) => path.startsWith("/tag/") && path.endsWith("/1"),
 );
@@ -101,7 +128,7 @@ if (!local) {
 console.log({
   origin,
   pages: pages.length,
-  assets: assets.length,
+  assets: assets.size,
   missing: 4,
   redirects: local ? 0 : 8,
 });
