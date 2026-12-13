@@ -1,7 +1,4 @@
-"use client";
-
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useTheme } from "next-themes";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -10,9 +7,11 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 
-export const ThemeToggle = () => {
-  const { setTheme } = useTheme();
+function setTheme(theme: "light" | "dark" | "system") {
+  window.dispatchEvent(new CustomEvent("jogo-theme", { detail: theme }));
+}
 
+export const ThemeToggle = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger

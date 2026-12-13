@@ -1,0 +1,32 @@
+---
+import Layout from "./Layout.astro";
+import Card from "./Card.astro";
+import { archive, tags } from "@jogo/lib/blog";
+import { Pagination } from "./pagination";
+type Props = ReturnType<typeof archive>[number] & { slug?: string };
+const { posts, total, page, slug } = Astro.props;
+const tag = tags.find((t) => t.slug === slug);
+const hero = !tag && page === 1 && posts.length > 0;
+---
+
+<Layout>
+  <div class="flex flex-col gap-10">
+    {tag && (
+      <header class="border-b-4 border-primary py-6 md:py-10">
+        <h1 class="font-display text-3xl font-extrabold uppercase tracking-tight md:text-5xl">
+          {tag.name}
+        </h1>
+        <p class="mt-2 text-sm text-muted-foreground">
+          {total} {total === 1 ? "άρθρο" : "άρθρα"}
+        </p>
+      </header>
+    )}
+    {hero && <Card post={posts[0]} hero />}
+    <div class="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+      {posts.slice(hero ? 1 : 0).map((post, index) => (
+        <Card post={post} priority={!hero && index === 0} />
+      ))}
+    </div>
+    <Pagination totalPosts={total} page={page} slug={slug} />
+  </div>
+</Layout>

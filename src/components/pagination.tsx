@@ -1,37 +1,32 @@
-"use client";
-
-import { PageParamEnum } from "@jogo/lib/page-param.enum";
 import { PAGE_SIZE } from "@jogo/lib/page-size";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
-import { useParams } from "next/navigation";
 
 interface PaginationProps {
   totalPosts: number;
-  pageParam?: PageParamEnum;
+  page: number;
+  slug?: string;
 }
 
 export const Pagination = (props: PaginationProps) => {
-  const { slug, page } = useParams();
-  if (Array.isArray(page)) throw new Error("page should not be an array");
-
-  const currentPage = Number(page) || 1;
+  const { slug, page: currentPage } = props;
   const totalPages = Math.ceil(props.totalPosts / PAGE_SIZE);
   const pages = getVisibleItems(props.totalPosts, currentPage);
-
   const buildUri = (p: number) =>
-    `/${props.pageParam}${slug ? `/${slug}` : ""}/${p}`;
+    slug ? `/tag/${slug}/${p}` : p === 1 ? "/" : `/page/${p}`;
 
   if (totalPages <= 1) return null;
 
   return (
-    <nav aria-label="Πλοήγηση σελίδων" className="flex flex-wrap gap-2 w-full justify-center items-center">
+    <nav
+      aria-label="Πλοήγηση σελίδων"
+      className="flex flex-wrap gap-2 w-full justify-center items-center"
+    >
       {currentPage > 1 ? (
-        <Link href={buildUri(currentPage - 1)} aria-label="Προηγούμενη σελίδα">
+        <a href={buildUri(currentPage - 1)} aria-label="Προηγούμενη σελίδα">
           <PageButton>
             <ChevronLeft className="h-4 w-4" />
           </PageButton>
-        </Link>
+        </a>
       ) : (
         <PageButton disabled>
           <ChevronLeft className="h-4 w-4" />
@@ -41,7 +36,10 @@ export const Pagination = (props: PaginationProps) => {
       {pages.map((pageItem, index) => {
         if (pageItem === null) {
           return (
-            <span key={`ellipsis-${index}`} className="hidden sm:block h-11 w-11 text-center leading-11 text-muted-foreground select-none">
+            <span
+              key={`ellipsis-${index}`}
+              className="hidden sm:block h-11 w-11 text-center leading-11 text-muted-foreground select-none"
+            >
               ...
             </span>
           );
@@ -50,7 +48,7 @@ export const Pagination = (props: PaginationProps) => {
         // On phones, keep only the current page and its direct neighbours
         const isFarFromCurrent = Math.abs(pageItem - currentPage) > 1;
         return (
-          <Link
+          <a
             key={pageItem}
             href={buildUri(pageItem)}
             aria-current={isActive ? "page" : undefined}
@@ -58,16 +56,16 @@ export const Pagination = (props: PaginationProps) => {
             className={isFarFromCurrent ? "hidden sm:block" : ""}
           >
             <PageButton active={isActive}>{pageItem}</PageButton>
-          </Link>
+          </a>
         );
       })}
 
       {currentPage < totalPages ? (
-        <Link href={buildUri(currentPage + 1)} aria-label="Επόμενη σελίδα">
+        <a href={buildUri(currentPage + 1)} aria-label="Επόμενη σελίδα">
           <PageButton>
             <ChevronRight className="h-4 w-4" />
           </PageButton>
-        </Link>
+        </a>
       ) : (
         <PageButton disabled>
           <ChevronRight className="h-4 w-4" />
@@ -93,11 +91,12 @@ function PageButton({
         border rounded-md
         text-sm font-bold
         transition-colors
-        ${active
-          ? "bg-primary border-transparent text-primary-foreground"
-          : disabled
-            ? "border-border/50 text-muted-foreground/40 cursor-default"
-            : "border-border text-foreground hover:bg-muted cursor-pointer"
+        ${
+          active
+            ? "bg-primary border-transparent text-primary-foreground"
+            : disabled
+              ? "border-border/50 text-muted-foreground/40 cursor-default"
+              : "border-border text-foreground hover:bg-muted cursor-pointer"
         }
       `}
     >
@@ -108,7 +107,7 @@ function PageButton({
 
 const getVisibleItems = (
   totalItems: number,
-  currentPage: number
+  currentPage: number,
 ): (number | null)[] => {
   const totalPages = Math.ceil(totalItems / PAGE_SIZE);
   if (totalPages <= 1) return [1];

@@ -1,38 +1,40 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Jogo Bonito
 
-## Getting Started
+Greek sports blog built with Astro, Tailwind CSS and React. Git holds the articles, tags and images. Pages CMS provides a browser editor. The site builds from local files without CMS credentials.
 
-First, run the development server:
+## Development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+Use Node 24 (see `.node-version`) and the pnpm version pinned in `package.json`.
+
+```sh
+corepack pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [http://localhost:4000](http://localhost:4000) with your browser to see the result.
+Open [localhost:4000](http://localhost:4000). To test the static output, stop the dev server and run:
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+```sh
+pnpm lint
+pnpm check
+pnpm test
+pnpm build
+pnpm preview
+```
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:4000/api/hello](http://localhost:4000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+`pnpm build` validates the source, generates `dist/`, then checks links, media, metadata, pagination and related posts. Run `pnpm exec playwright install chromium` once and `pnpm test:browser` after building to exercise the generated HTML without loading external services.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+With `pnpm preview` running, use `pnpm verify:host` in another terminal to check HTTP responses for the static pages, assets and missing routes. Pass the matching Vercel preview URL to check redirects and preview indexing restrictions, or https://www.jogobonito.gr to verify the production analytics and indexing settings. This command expects the preview to be built from the same revision as the local `dist/`.
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Editing
 
-## Learn More
+- Configure the editor in `.pages.yml`. Keep the post and tag slugs equal to the filenames without extensions.
+- Articles live in `src/content/posts/*.md`. Store the publication date as `YYYY-MM-DD`. All files in the collection are published on a successful build, including future dates.
+- Tags live in `src/content/tags/*.json`. Their order in each article determines which related stories appear.
+- Upload JPG, PNG, GIF or WebP images up to 8 MB to `src/assets/images/posts/`. Reference the files relative to the article. Use standalone YouTube or Facebook post links for embedded content.
+- All branches are public. Keep drafts, private media and migration backups outside the repository.
 
-To learn more about Next.js, take a look at the following resources:
+## Deployment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Vercel builds `main` for production and other branches for preview. Each save to the production branch triggers a rebuild. A saved change goes live only after a successful deployment. Preview builds disable analytics and indexing. Only a build with `VERCEL_ENV=production` includes Google Analytics.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The one-off migration scripts in `scripts/` read Contentful snapshots independently of the site. With a private archive available, `pnpm verify /path/to/archive` compares the built archive with the published snapshot. It assumes the imported articles still match that snapshot. Never commit the archive or credentials. Run `scripts/import-contentful.mjs` with the snapshot directory as its argument from a separate empty working directory. It only reads published entries and refuses to overwrite different files.

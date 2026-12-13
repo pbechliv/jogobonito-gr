@@ -1,10 +1,19 @@
-import next from "eslint-config-next";
+import astro from "eslint-plugin-astro";
+import tseslint from "typescript-eslint";
 
-const eslintConfig = [
-  ...next,
+export default tseslint.config(
   {
-    ignores: [".next/**", "node_modules/**"],
+    ignores: [
+      "dist/**",
+      ".astro/**",
+      "test-results/**",
+      "playwright-report/**",
+    ],
   },
-];
-
-export default eslintConfig;
+  { files: ["**/*.ts", "**/*.tsx"], extends: tseslint.configs.recommended },
+  ...astro.configs.recommended,
+  {
+    files: ["**/*.astro"],
+    languageOptions: { parserOptions: { parser: tseslint.parser } },
+  },
+);

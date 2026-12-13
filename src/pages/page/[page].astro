@@ -1,0 +1,11 @@
+---
+import Archive from "@jogo/components/Archive.astro";
+import { archive } from "@jogo/lib/blog";
+export function getStaticPaths() {
+  return archive()
+    .slice(1)
+    .map((props) => ({ params: { page: String(props.page) }, props }));
+}
+---
+
+<Archive {...Astro.props} />

@@ -1,9 +1,6 @@
-"use client";
-
-import { Tag } from "@jogo/definitions";
+import type { Tag } from "@jogo/lib/sort-tags";
 import { sortAndPartitionTags } from "@jogo/lib/sort-tags";
 import { ChevronRight, Menu } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import { Logo } from "./logo";
 import { SocialLinks } from "./social-links";
@@ -57,14 +54,14 @@ export const NavDialog = (props: NavDialogProps) => {
             <ul className="flex flex-col divide-y divide-border">
               {mainTags.map((tag) => (
                 <li key={tag.slug}>
-                  <Link
+                  <a
                     href={`/tag/${tag.slug}/1`}
                     onClick={closeSheet}
                     className="group flex items-center justify-between py-3.5 font-display text-2xl font-extrabold tracking-tight transition-colors hover:text-secondary"
                   >
                     {tag.name}
                     <ChevronRight className="size-5 text-primary transition-transform group-hover:translate-x-1" />
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -77,13 +74,13 @@ export const NavDialog = (props: NavDialogProps) => {
                 <ul className="grid grid-cols-2 gap-x-4">
                   {secondaryTags.map((tag) => (
                     <li key={tag.slug}>
-                      <Link
+                      <a
                         href={`/tag/${tag.slug}/1`}
                         onClick={closeSheet}
                         className="block py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
                       >
                         {tag.name}
-                      </Link>
+                      </a>
                     </li>
                   ))}
                 </ul>

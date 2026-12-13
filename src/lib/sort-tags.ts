@@ -1,25 +1,24 @@
-import { Tag } from "@jogo/definitions";
-import { MAIN_TAG_NAMES_SORTED } from "./main-tag-names-sorted";
+import type { CollectionEntry } from "astro:content";
+
+export type Tag = CollectionEntry<"tags">["data"];
+
+const mainOrder = ["afieromata", "podosfairo", "mpasket", "alla-spor"];
+const rank = new Map(mainOrder.map((slug, index) => [slug, index]));
+const alphabetical = (a: Tag, b: Tag) =>
+  a.name.localeCompare(b.name, "el") || a.slug.localeCompare(b.slug);
 
 export function sortAndPartitionTags(tags: Tag[]): {
   mainTags: Tag[];
   secondaryTags: Tag[];
 } {
-  const tagOrder = new Map<string, number>(
-    MAIN_TAG_NAMES_SORTED.map((name, index) => [name, index])
-  );
-
   const mainTags = tags
     .filter((tag) => tag.isMain)
     .sort(
       (a, b) =>
-        (tagOrder.get(a.name) ?? Number.POSITIVE_INFINITY) -
-        (tagOrder.get(b.name) ?? Number.POSITIVE_INFINITY)
+        (rank.get(a.slug) ?? mainOrder.length) -
+          (rank.get(b.slug) ?? mainOrder.length) || alphabetical(a, b),
     );
-
-  const secondaryTags = tags
-    .filter((tag) => !tag.isMain)
-    .sort((a, b) => a.name.localeCompare(b.name, "el"));
+  const secondaryTags = tags.filter((tag) => !tag.isMain).sort(alphabetical);
 
   return { mainTags, secondaryTags };
 }

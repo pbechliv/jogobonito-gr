@@ -1,55 +1,21 @@
-# CLAUDE.md
+# Jogo Bonito
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Commands
-
-```bash
-pnpm dev          # Dev server with Turbopack on port 4000
-pnpm build        # Production build (SSG)
-pnpm start        # Production server on port 4000
-pnpm lint         # ESLint (eslint .)
-```
-
-Package manager: **pnpm 12.6.0** (via corepack). Use `pnpm add` for dependencies. pnpm uses a strict, non-hoisted `node_modules` — import only packages declared in `package.json`, never transitive ones. Dependency build scripts are opt-in via `allowBuilds` in `pnpm-workspace.yaml` (currently: `sharp`).
-
-shadcn components: `pnpm dlx shadcn@latest add <component>` (uses `components.json` config with `@jogo/*` aliases). Style is `base-vega`, so the CLI delivers **Base UI** component variants (see UI Primitives below).
+Use Node 24 and the pnpm version in package.json via Corepack. Run `pnpm dev` on port 4000, `pnpm lint`, `pnpm check`, `pnpm test`, `pnpm build` and then `pnpm test:browser`. The built version runs with `pnpm preview`. Declare direct imports explicitly under pnpm strict resolution.
 
 ## Architecture
 
-Greek-language sports blog built with **Next.js 16** (App Router, SSG/ISR) and **Contentful CMS**.
+Astro generates static HTML in `dist/`. Vercel deploys main to production. Preview builds are noindex and omit analytics. No Contentful or Pages CMS credentials are required to build. Keep raw exports and unpublished data outside this public repository.
 
-### Data Flow
+- `src/content.config.ts` defines Markdown post and JSON tag schemas. Keep `.pages.yml`, validation and the schemas consistent.
+- `src/lib/blog.ts` orders and filters posts, resolves tags and selects related articles. Preserve tag order for related articles and use `src/lib/sort-tags.ts` for display.
+- `src/lib/markdown.mjs` handles link attributes, validated provider embeds and body word counts. Never render arbitrary HTML from article text.
+- Pages under `src/pages/` generate `/`, `/page/<page>`, `/post/<slug>` and `/tag/<slug>/<page>`. The first archive page is `/`. Vercel redirects /page/0 and /page/1 there.
+- `src/components/Layout.astro` sets metadata, Greek fonts, analytics and the initial theme. Only the header and share controls hydrate. Theme changes use the `jogo-theme` event.
+- Use `@jogo/*` for imports rooted at `src/`. Keep UI text, accessibility labels and feedback in Greek.
 
-Content is fetched from Contentful's GraphQL API (`src/lib/api.ts`) at build time. Pages use `generateStaticParams()` for static generation with 60-second ISR revalidation (`next: { revalidate: 60 }` on the fetch). Rich text content is rendered via `@contentful/rich-text-react-renderer` with custom handlers for embedded images, YouTube/Facebook embeds, and hyperlinks.
+## Styling
 
-Queries are assembled from reusable GraphQL field fragments exported as template strings in `src/definitions/objects.fields.ts` (`PostFields`, `TagFields`, `PostWithContentFields`) — interpolated into query bodies in `api.ts`. `PostWithContentFields` extends `PostFields` with the rich text `content` block and its linked assets. When adding a field to a query, edit the fragment, not the query. Matching TypeScript types live in `objects.interface.ts` (entities) and `responses.interface.ts` (GraphQL response envelopes); all are re-exported from `@jogo/definitions`.
-
-`fetchGraphQL` accepts a `preview` flag that switches to `CONTENTFUL_PREVIEW_ACCESS_TOKEN`, but no page currently uses it — all reads are published content.
-
-### Path Alias
-
-`@jogo/*` maps to `./src/*` (configured in `tsconfig.json`).
-
-### Routing
-
-- `/` and `/page/[page]` — Paginated post listing (10 per page)
-- `/post/[slug]` — Single post with rich text body
-- `/tag/[slug]/[page]` — Posts filtered by tag
-
-`/page/0` and `/page/1` redirect to `/` via `next.config.ts`.
-
-### Tag System
-
-Tags have an `isMain` boolean. Main tags display in a fixed order defined in `src/lib/main-tag-names-sorted.ts`. Secondary tags sort alphabetically by Greek locale. On desktop they appear in a Popover dropdown; on mobile in tabbed Sheet drawer.
-
-### Styling & Theming
-
-**Tailwind CSS v4** with shadcn/ui components (Base UI style `base-vega`). Colors use CSS custom properties (oklch) in `src/styles/globals.css` — `:root` for light theme, `.dark` for dark theme. The yellow accent palette (`--primary` = yellow-200, `--secondary` = yellow-100) is the brand identity.
-
-Dark mode via `next-themes` with `attribute="class"`. Theme toggle offers Light/Dark/System.
-
-All UI text is in **Greek** — keep labels, aria attributes, and user-facing strings in Greek.
+Tailwind v4 runs through Vite. Use semantic color tokens in `src/styles/globals.css`, `prose dark:prose-invert` on articles, Inter for body text and Roboto Condensed for headings. Preserve keyboard navigation and both color schemes.
 
 ### UI Primitives (Base UI)
 
@@ -63,18 +29,6 @@ The wrappers in `src/components/ui/` are built on **`@base-ui/react`** (not Radi
 - Part names differ from Radix: dialog `Overlay`→`Backdrop`, `Content`→`Popup`; tabs `Trigger`→`Tab`, `Content`→`Panel`; menu `Label`→`GroupLabel`, `Sub`→`SubmenuRoot`, `ItemIndicator`→`CheckboxItemIndicator`/`RadioItemIndicator`.
 - `button.tsx` wraps the real `@base-ui/react/button` primitive.
 
-### Key Conventions
+### Component conventions
 
-- **Arrow functions for components**: Use `export const Component = (props: Props) => { ... }` for all custom components. Exception: page default exports use `export default function` (Next.js convention). Don't modify shadcn/ui generated components in `src/components/ui/`.
-- **Props parameter**: Accept `props` as a single typed parameter — do not destructure props in the function signature. Destructure inside the function body if needed.
-- Server Components by default; `"use client"` only where needed (nav-dialog, tags-bar, pagination, theme-toggle)
-- Semantic color classes (`bg-primary`, `text-muted-foreground`, `bg-secondary`) instead of hardcoded Tailwind colors — enables dark mode
-- `prose dark:prose-invert` for rich text content blocks
-- Fonts: Inter (body, Latin+Greek), Rubik Vinyl (logo only)
-
-## Environment Variables
-
-Defined in `.env.local`:
-- `CONTENTFUL_SPACE_ID`
-- `CONTENTFUL_ACCESS_TOKEN`
-- `CONTENTFUL_PREVIEW_ACCESS_TOKEN`
+Prefer typed props and arrow functions for custom React components. Keep generated UI primitives in `src/components/ui/` unchanged. Use static Astro templates by default. Hydrate only interactive components.
