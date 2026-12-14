@@ -50,9 +50,9 @@ tags:
 
 Θυμίζουμε ότι η απουσία του Φάουλερ από την αποστολή της ομάδας για τον τελικό του Τσάριτι Σιλντ με αντίπαλο τη Μάντσεστερ Γιουνάιτεντ (νίκη 2-1 για τη Λίβερπουλ), ήταν αυτή που έδειξε ότι το γυαλί ανάμεσα στον επιθετικό και το προπονητικό τιμ είχε ραγίσει…
 
-### Δέκα από τα καλύτερα γκολ του Φάουλερ για τη Λίβερπουλ
+### Tα καλύτερα γκολ του Φάουλερ για τη Λίβερπουλ
 
-&lt;iframe width="1337" height="752" src="[https://www.youtube.com/embed/2moBpHM\_kBA](https://www.youtube.com/embed/2moBpHM_kBA)" title="ROBBIE FOWLER 🏴󠁧󠁢󠁥󠁮󠁧󠁿 – GOD OF ANFIELD 👑🔴 | BEST GOALS COMPILATION " frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen&gt;&lt;/iframe&gt;
+[https://www.youtube.com/watch?v=2moBpHM\_kBA&amp;t=4s](https://www.youtube.com/watch?v=2moBpHM_kBA&t=4s)
 
 ### Δέκα από τα καλύτερα γκολ του Όουεν για τη Λίβερπουλ
 
