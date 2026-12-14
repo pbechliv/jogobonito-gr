@@ -77,18 +77,14 @@ const url = new URL("/post/" + post.id, Astro.site).href;
         {displayTags(post).map((tag, i) => (
           <a
             href={"/tag/" + tag.slug + "/1"}
-            class="transition-opacity hover:opacity-80"
+            class:list={[
+              "inline-flex min-h-10 items-center rounded-md px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-ring",
+              i === 0
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground",
+            ]}
           >
-            <span
-              class:list={[
-                "text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm",
-                i === 0
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground",
-              ]}
-            >
-              {tag.name}
-            </span>
+            {tag.name}
           </a>
         ))}
       </div>
@@ -104,7 +100,7 @@ const url = new URL("/post/" + post.id, Astro.site).href;
         <h2 class="mb-6 font-display text-2xl font-extrabold tracking-tight">
           Σχετικά άρθρα
         </h2>
-        <div class="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
           {recommendations.map((p) => (
             <Card post={p} />
           ))}

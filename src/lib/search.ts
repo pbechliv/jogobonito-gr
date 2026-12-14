@@ -8,7 +8,7 @@ const tokenize = (text: string) =>
     .replaceAll("ς", "σ")
     .match(/[\p{L}\p{N}]+/gu) ?? [];
 
-export const indexEntries = (entries: Entry[]) =>
+export const indexEntries = <T extends Entry>(entries: T[]) =>
   entries.map((entry) => ({
     entry,
     tokens: new Set(tokenize(entry.title + " " + entry.keywords)),
@@ -49,7 +49,10 @@ function penalty(term: string, tokens: Set<string>) {
   return best * 2;
 }
 
-export function search(index: ReturnType<typeof indexEntries>, query: string) {
+export function search<T extends Entry>(
+  index: ReturnType<typeof indexEntries<T>>,
+  query: string,
+) {
   const terms = tokenize(query);
   if (query.trim() && !terms.length) return [];
   return index

@@ -1,17 +1,29 @@
 ---
-import { ChevronDown, Menu, Monitor, Moon, Search, Sun } from "@lucide/astro";
+import {
+  Check,
+  ChevronDown,
+  Menu,
+  Monitor,
+  Moon,
+  Search,
+  Sun,
+} from "@lucide/astro";
 import { sortAndPartitionTags, type Tag } from "@jogo/lib/sort-tags";
 import Logo from "./Logo.astro";
 import NavDialog from "./NavDialog.astro";
 import ArchiveSearch from "./ArchiveSearch.astro";
 interface Props {
   tags: Tag[];
+  tagCounts?: Map<string, number>;
   activeTag?: string;
 }
-const { tags, activeTag } = Astro.props;
+const { tags, tagCounts, activeTag } = Astro.props;
 const { mainTags, secondaryTags } = sortAndPartitionTags(tags);
+const activeIsSecondary = secondaryTags.some((tag) => tag.slug === activeTag);
 const linkClass =
-  "font-display font-bold uppercase tracking-wide text-base hover:underline decoration-primary decoration-2 underline-offset-4";
+  "font-display font-bold uppercase tracking-wide text-base hover:underline aria-[current=location]:underline decoration-primary decoration-2 underline-offset-4";
+const iconButtonClass =
+  "grid size-11 cursor-pointer place-items-center rounded-full hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring";
 const themes = [
   { value: "light", label: "Φωτεινό", Icon: Sun },
   { value: "dark", label: "Σκοτεινό", Icon: Moon },
@@ -22,7 +34,7 @@ const themes = [
 <div id="header-start" aria-hidden="true" class="h-px"></div>
 <header
   id="site-header"
-  class="group sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur transition-shadow duration-200 data-[scrolled]:shadow-md"
+  class="group sticky top-0 z-50 overflow-x-clip border-b border-border bg-background/90 backdrop-blur transition-shadow duration-200 data-[scrolled]:shadow-md"
 >
   <div class="mx-auto flex h-14 max-w-[79rem] lg:px-8 items-center gap-1 lg:gap-6 px-4 transition-[height] duration-200 md:h-20 md:group-data-[scrolled]:h-14">
     <a href="/" aria-label="Αρχική σελίδα" class="shrink-0">
@@ -33,7 +45,11 @@ const themes = [
       class="hidden min-w-0 flex-1 lg:flex flex-wrap justify-center items-center gap-x-6 gap-y-1"
     >
       {mainTags.map((tag) => (
-        <a href={`/tag/${tag.slug}/1`} class={linkClass}>
+        <a
+          href={`/tag/${tag.slug}/1`}
+          aria-current={activeTag === tag.slug ? "location" : undefined}
+          class={linkClass}
+        >
           {tag.name}
         </a>
       ))}
@@ -41,42 +57,65 @@ const themes = [
         <div data-hover-menu>
           <button
             popovertarget="topics"
-            class:list={[linkClass, "flex items-center gap-1 cursor-pointer"]}
+            class:list={[
+              linkClass,
+              "flex items-center gap-1 cursor-pointer",
+              activeIsSecondary && "underline",
+            ]}
           >
             Περισσότερα <ChevronDown size={16} />
           </button>
           <div
             popover="auto"
             id="topics"
-            class="m-0 w-[min(32rem,80vw)] max-h-96 overflow-auto rounded-lg border bg-popover text-popover-foreground p-2 shadow-lg"
+            class="m-0 w-[min(42rem,90vw)] max-h-96 overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg"
           >
-            <div class="grid grid-cols-2 gap-1 text-base">
-              {secondaryTags.map((tag) => (
-                <a
-                  href={`/tag/${tag.slug}/1`}
-                  class="block rounded-lg px-3 py-2 hover:bg-accent hover:underline decoration-primary underline-offset-4"
-                >
-                  {tag.name}
-                </a>
-              ))}
+            <div class="relative max-h-[inherit]">
+              <div class="max-h-[inherit] overflow-y-auto overscroll-contain p-2 pb-6">
+                <div class="grid grid-cols-2 gap-1 text-base md:grid-cols-3">
+                  {secondaryTags.map((tag) => (
+                    <a
+                      href={`/tag/${tag.slug}/1`}
+                      aria-current={
+                        activeTag === tag.slug ? "location" : undefined
+                      }
+                      class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 hover:bg-accent hover:underline aria-[current=location]:bg-accent aria-[current=location]:font-semibold aria-[current=location]:underline decoration-primary underline-offset-4"
+                    >
+                      <span class="truncate">{tag.name}</span>
+                      {tagCounts?.get(tag.slug) && (
+                        <span
+                          aria-hidden="true"
+                          class="shrink-0 text-xs text-muted-foreground"
+                        >
+                          {tagCounts.get(tag.slug)}
+                        </span>
+                      )}
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <div
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-t from-popover to-transparent"
+              />
             </div>
           </div>
         </div>
       )}
     </nav>
-    <div class="ml-auto flex shrink-0 items-center gap-1 lg:ml-0">
+    <div class="ml-auto flex shrink-0 items-center gap-0 sm:gap-1 lg:ml-0">
       <button
         aria-label="Αναζήτηση"
         aria-haspopup="dialog"
         aria-controls="archive-search"
-        class="grid size-10 cursor-pointer place-items-center rounded-full hover:bg-accent"
+        class={iconButtonClass}
       >
         <Search size={21} />
       </button>
       <button
         aria-label="Αλλαγή θέματος"
         popovertarget="themes"
-        class="relative grid size-9 cursor-pointer place-items-center rounded-md hover:bg-accent"
+        class:list={[iconButtonClass, "relative"]}
       >
         <Sun
           size={20}
@@ -92,15 +131,20 @@ const themes = [
         id="themes"
         role="group"
         aria-label="Θέμα"
-        class="m-0 w-40 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
+        class="m-0 w-44 rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg"
       >
         {themes.map(({ value, label, Icon }) => (
           <button
             data-theme={value}
-            class="flex w-full cursor-pointer items-center gap-2 rounded-md p-2 text-sm hover:bg-accent focus-visible:bg-accent"
+            aria-pressed="false"
+            class="group flex w-full cursor-pointer items-center gap-2 rounded-md p-2 text-sm hover:bg-accent focus-visible:bg-accent aria-pressed:bg-accent/60 aria-pressed:font-semibold"
           >
             <Icon size={16} />
-            {label}
+            <span>{label}</span>
+            <Check
+              size={16}
+              class="ml-auto opacity-0 transition-opacity group-aria-pressed:opacity-100"
+            />
           </button>
         ))}
       </div>
@@ -108,7 +152,7 @@ const themes = [
         aria-label="Κατηγορίες"
         aria-controls="mobile-nav"
         aria-haspopup="dialog"
-        class="grid size-11 cursor-pointer place-items-center rounded-md hover:bg-accent lg:hidden"
+        class:list={[iconButtonClass, "lg:hidden"]}
       >
         <Menu />
       </button>
@@ -116,7 +160,7 @@ const themes = [
   </div>
 </header>
 <ArchiveSearch />
-<NavDialog {mainTags} {secondaryTags} {activeTag} />
+<NavDialog {mainTags} {secondaryTags} {tagCounts} {activeTag} />
 
 <script>
   import "@jogo/lib/header";

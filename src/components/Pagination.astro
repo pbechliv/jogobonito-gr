@@ -62,12 +62,14 @@ const buildUri = (p: number) =>
         );
       const target =
         item === "previous" ? page - 1 : item === "next" ? page + 1 : item;
+      const isCurrent = target === page;
       const disabled = target < 1 || target > totalPages;
-      const Tag = disabled ? "span" : "a";
+      const Tag = disabled || isCurrent ? "span" : "a";
       return (
         <Tag
-          href={disabled ? undefined : buildUri(target)}
-          aria-current={target === page ? "page" : undefined}
+          href={disabled || isCurrent ? undefined : buildUri(target)}
+          aria-current={isCurrent ? "page" : undefined}
+          aria-disabled={disabled ? "true" : undefined}
           aria-label={
             disabled
               ? undefined
@@ -78,9 +80,9 @@ const buildUri = (p: number) =>
                   : `Σελίδα ${target}`
           }
           class:list={[
-            "size-11 items-center justify-center border rounded-md text-sm font-bold transition-colors",
+            "size-11 items-center justify-center border rounded-md text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-ring",
             Math.abs(target - page) > 1 ? "hidden sm:flex" : "flex",
-            target === page
+            isCurrent
               ? "bg-primary border-transparent text-primary-foreground"
               : disabled
                 ? "border-border/50 text-muted-foreground/40"
@@ -97,5 +99,8 @@ const buildUri = (p: number) =>
         </Tag>
       );
     })}
+    <span class="mt-1 w-full text-center text-xs font-medium text-muted-foreground sm:hidden">
+      Σελίδα {page} από {totalPages}
+    </span>
   </nav>
 )}

@@ -22,20 +22,20 @@ const { mainTags } = sortAndPartitionTags(Astro.props.tags);
       </div>
 
       <nav
-        aria-label="Κατηγορίες"
-        class="flex flex-wrap justify-center gap-x-4 gap-y-2 md:justify-start"
+        aria-label="Κατηγορίες υποσέλιδου"
+        class="flex flex-wrap justify-center gap-x-4 gap-y-1 md:justify-start"
       >
         {mainTags.map((tag) => (
           <a
             href={`/tag/${tag.slug}/1`}
-            class="text-sm hover:text-secondary hover:underline decoration-primary decoration-2 underline-offset-4"
+            class="inline-flex min-h-11 items-center px-1 text-sm hover:text-secondary hover:underline decoration-primary decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
           >
             {tag.name}
           </a>
         ))}
       </nav>
 
-      <SocialLinks class="flex justify-center gap-6 md:justify-end" />
+      <SocialLinks class="flex justify-center gap-2 md:justify-end [&_a]:grid [&_a]:size-11 [&_a]:place-items-center [&_a]:rounded-full [&_a]:hover:bg-accent" />
     </div>
     <div class="border-t border-border py-4 text-center text-xs text-muted-foreground">
       © {new Date().getFullYear()} jogobonito.gr

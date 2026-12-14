@@ -6,15 +6,21 @@ import SearchField from "./SearchField.astro";
 <dialog
   id="archive-search"
   aria-labelledby="archive-title"
-  class="m-0 w-full max-w-none max-h-[80dvh] bg-background text-foreground px-5 py-7 shadow-lg backdrop:bg-black/50"
+  class="m-0 w-full max-w-none max-h-[85dvh] bg-background text-foreground px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-5 sm:py-7 shadow-lg backdrop:bg-black/50"
 >
-  <div class="mx-auto flex min-h-0 w-full max-w-2xl flex-col gap-4">
-    <div class="flex items-center justify-between">
-      <h2 id="archive-title" class="font-display text-3xl font-bold">
+  <div class="mx-auto flex min-h-0 w-full max-w-2xl flex-col gap-3 sm:gap-4">
+    <div class="flex items-center justify-between gap-3">
+      <h2
+        id="archive-title"
+        class="font-display text-2xl font-bold sm:text-3xl"
+      >
         Αναζήτηση στο αρχείο
       </h2>
       <form method="dialog">
-        <button aria-label="Κλείσιμο" class="cursor-pointer p-2">
+        <button
+          aria-label="Κλείσιμο"
+          class="grid size-11 cursor-pointer place-items-center rounded-full hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+        >
           <X />
         </button>
       </form>
@@ -24,21 +30,29 @@ import SearchField from "./SearchField.astro";
       placeholder="Ομάδα, πρόσωπο ή θέμα"
       autofocus
     />
-    <p role="status" class="text-sm text-muted-foreground"></p>
-    <button hidden data-retry class="cursor-pointer">
+    <p role="status" class="text-sm text-muted-foreground empty:hidden"></p>
+    <button
+      hidden
+      data-retry
+      class="self-start rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring cursor-pointer"
+    >
       Δοκιμάστε ξανά
     </button>
-    <div data-results class="divide-y overflow-y-auto"></div>
+    <div
+      data-results
+      class="divide-y divide-border overflow-y-auto overscroll-contain"
+    ></div>
   </div>
 </dialog>
 <script>
-  import { indexEntries, search } from "@jogo/lib/search";
+  import { indexEntries, search, type Entry } from "@jogo/lib/search";
+  type ArticleEntry = Entry & { category?: string; date?: string };
   const dialog = document.querySelector<HTMLDialogElement>("#archive-search")!;
   const input = dialog.querySelector("input")!;
   const status = dialog.querySelector('[role="status"]')!;
   const retry = dialog.querySelector<HTMLButtonElement>("[data-retry]")!;
   const results = dialog.querySelector<HTMLElement>("[data-results]")!;
-  let index: ReturnType<typeof indexEntries> | undefined;
+  let index: ReturnType<typeof indexEntries<ArticleEntry>> | undefined;
   const render = () => {
     if (!index) return;
     const matches = search(index, input.value);
@@ -49,9 +63,30 @@ import SearchField from "./SearchField.astro";
       ...matches.map((entry) => {
         const link = document.createElement("a");
         link.href = "/post/" + entry.slug;
-        link.textContent = entry.title;
         link.className =
-          "block p-3 font-display text-xl font-bold hover:bg-accent focus-visible:bg-accent";
+          "block rounded-md px-2 py-3 hover:bg-accent focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-ring";
+        if (entry.category || entry.date) {
+          const meta = document.createElement("span");
+          meta.className =
+            "mb-1 flex items-center gap-2 text-xs font-medium text-muted-foreground";
+          if (entry.category) {
+            const cat = document.createElement("span");
+            cat.className =
+              "font-display font-bold uppercase tracking-wider text-foreground/80";
+            cat.textContent = entry.category;
+            meta.append(cat);
+          }
+          if (entry.date) {
+            const time = document.createElement("span");
+            time.textContent = entry.date;
+            meta.append(time);
+          }
+          link.append(meta);
+        }
+        const title = document.createElement("span");
+        title.className = "block font-display text-xl font-bold leading-snug";
+        title.textContent = entry.title;
+        link.append(title);
         return link;
       }),
     );
@@ -65,7 +100,7 @@ import SearchField from "./SearchField.astro";
     try {
       const response = await fetch("/search.json");
       if (!response.ok) throw Error();
-      index = indexEntries(await response.json());
+      index = indexEntries<ArticleEntry>(await response.json());
       render();
     } catch {
       status.textContent = "Η φόρτωση απέτυχε.";
@@ -77,6 +112,34 @@ import SearchField from "./SearchField.astro";
   document
     .querySelector('[aria-controls="archive-search"]')!
     .addEventListener("click", load);
+  window.addEventListener("jogo-search", (event) => {
+    const query = (event as CustomEvent<string>).detail ?? "";
+    input.value = query;
+    if (!dialog.open) dialog.showModal();
+    input.focus();
+    void load().then(render);
+  });
+  dialog.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const links = Array.from(results.querySelectorAll<HTMLAnchorElement>("a"));
+    if (!links.length) return;
+    const active = document.activeElement;
+    if (active === input && event.key === "ArrowDown") {
+      event.preventDefault();
+      links[0].focus();
+      return;
+    }
+    const i = links.indexOf(active as HTMLAnchorElement);
+    if (i === -1) return;
+    event.preventDefault();
+    if (event.key === "ArrowDown") {
+      links[Math.min(i + 1, links.length - 1)].focus();
+    } else if (i === 0) {
+      input.focus();
+    } else {
+      links[i - 1].focus();
+    }
+  });
   retry.addEventListener("click", load);
   input.addEventListener("input", render);
 </script>

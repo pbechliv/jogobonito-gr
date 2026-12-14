@@ -1,5 +1,5 @@
 ---
-import { ChevronRight, X } from "@lucide/astro";
+import { ArrowRight, ChevronRight, House, X } from "@lucide/astro";
 import type { Tag } from "@jogo/lib/sort-tags";
 import Logo from "./Logo.astro";
 import SocialLinks from "./SocialLinks.astro";
@@ -7,17 +7,21 @@ import SearchField from "./SearchField.astro";
 interface Props {
   mainTags: Tag[];
   secondaryTags: Tag[];
+  tagCounts?: Map<string, number>;
   activeTag?: string;
 }
-const { mainTags, secondaryTags, activeTag } = Astro.props;
+const { mainTags, secondaryTags, tagCounts, activeTag } = Astro.props;
+const INITIAL_TOPICS = 12;
+const hasMoreTopics = secondaryTags.length > INITIAL_TOPICS;
+const isHome = !activeTag && Astro.url.pathname === "/";
 const row =
-  "flex min-h-14 items-center justify-between gap-2 py-2 font-display text-2xl font-extrabold tracking-tight hover:underline aria-[current=location]:underline decoration-primary decoration-4 underline-offset-4";
+  "flex min-h-14 items-center justify-between gap-2 py-2 font-display text-2xl font-extrabold tracking-tight hover:underline decoration-primary decoration-4 underline-offset-4 aria-[current=location]:border-l-4 aria-[current=location]:border-primary aria-[current=location]:pl-3 aria-[current=page]:border-l-4 aria-[current=page]:border-primary aria-[current=page]:pl-3";
 ---
 
 <dialog
   id="mobile-nav"
   aria-label="Κατηγορίες και θέματα"
-  class="m-0 ml-auto h-dvh max-h-none w-full max-w-md bg-background text-foreground shadow-lg backdrop:bg-black/50"
+  class="m-0 ml-auto h-dvh max-h-none w-[min(88vw,24rem)] bg-background text-foreground shadow-lg backdrop:bg-black/50"
 >
   <div class="flex shrink-0 items-center justify-between bg-(--pitch) px-5 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-(--paper)">
     <a href="/" aria-label="Αρχική σελίδα" class="flex min-h-11 items-center">
@@ -40,11 +44,22 @@ const row =
   </div>
   <nav
     aria-label="Πλοήγηση"
-    class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+    class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
   >
     <div data-browse>
+      <a
+        href="/"
+        aria-current={isHome ? "page" : undefined}
+        class:list={[row, "mb-4 border-b border-border text-xl"]}
+      >
+        <span class="flex items-center gap-2.5">
+          <House size={18} class="shrink-0 text-muted-foreground" />
+          Αρχική
+        </span>
+        <ChevronRight size={20} class="shrink-0 text-muted-foreground" />
+      </a>
       <h2 class="kicker mb-2">Κατηγορίες</h2>
-      <ul class="divide-y divide-border">
+      <ul data-topic-list class="divide-y divide-border">
         {mainTags.map((tag) => (
           <li>
             <a
@@ -52,7 +67,17 @@ const row =
               aria-current={activeTag === tag.slug ? "location" : undefined}
               class={row}
             >
-              {tag.name}
+              <span class="flex items-baseline gap-2">
+                <span>{tag.name}</span>
+                {tagCounts?.get(tag.slug) && (
+                  <span
+                    aria-hidden="true"
+                    class="font-sans text-xs font-medium text-muted-foreground"
+                  >
+                    {tagCounts.get(tag.slug)}
+                  </span>
+                )}
+              </span>
               <ChevronRight size={20} class="shrink-0 text-muted-foreground" />
             </a>
           </li>
@@ -61,19 +86,48 @@ const row =
       {secondaryTags.length > 0 && (
         <>
           <h2 class="kicker mt-7 mb-4">Θέματα</h2>
-          <ul class="flex flex-wrap gap-2">
-            {secondaryTags.map((tag) => (
-              <li>
+          <ul data-topic-list data-secondary-list class="flex flex-wrap gap-2">
+            {secondaryTags.map((tag, index) => (
+              <li
+                data-extra-topic={
+                  hasMoreTopics &&
+                  index >= INITIAL_TOPICS &&
+                  activeTag !== tag.slug
+                    ? ""
+                    : undefined
+                }
+                hidden={
+                  hasMoreTopics &&
+                  index >= INITIAL_TOPICS &&
+                  activeTag !== tag.slug
+                }
+              >
                 <a
                   href={`/tag/${tag.slug}/1`}
                   aria-current={activeTag === tag.slug ? "location" : undefined}
-                  class="flex min-h-11 items-center rounded-full border border-foreground/20 px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=location]:bg-primary aria-[current=location]:text-primary-foreground"
+                  class="flex min-h-11 items-center gap-1.5 rounded-full border border-foreground/20 px-4 py-2 text-sm font-medium hover:bg-accent aria-[current=location]:border-transparent aria-[current=location]:bg-primary aria-[current=location]:text-primary-foreground"
                 >
-                  {tag.name}
+                  <span>{tag.name}</span>
+                  {tagCounts?.get(tag.slug) && (
+                    <span aria-hidden="true" class="text-xs opacity-65">
+                      {tagCounts.get(tag.slug)}
+                    </span>
+                  )}
                 </a>
               </li>
             ))}
           </ul>
+          {hasMoreTopics && (
+            <button
+              type="button"
+              data-toggle-topics
+              aria-expanded="false"
+              data-total={secondaryTags.length}
+              class="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              Δες όλα ({secondaryTags.length})
+            </button>
+          )}
         </>
       )}
       <SocialLinks class="mt-7 flex justify-center gap-3 border-t border-border pt-4 [&_a]:grid [&_a]:size-11 [&_a]:place-items-center" />
@@ -82,6 +136,15 @@ const row =
       role="status"
       class="mb-3 text-sm text-muted-foreground empty:hidden"
     ></p>
+    <button
+      type="button"
+      hidden
+      data-search-articles
+      class="mb-4 inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg bg-primary px-4 py-2.5 text-left text-sm font-bold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      <span data-search-articles-label></span>
+      <ArrowRight size={18} class="shrink-0" />
+    </button>
     <ul data-results class="divide-y divide-border"></ul>
     <template>
       <li>
@@ -101,28 +164,65 @@ const row =
   const status = nav.querySelector('[role="status"]')!;
   const results = nav.querySelector("[data-results]")!;
   const template = nav.querySelector("template")!;
-  const current = browse.querySelector("[aria-current]")?.getAttribute("href");
+  const searchArticlesBtn = nav.querySelector<HTMLButtonElement>(
+    "[data-search-articles]",
+  )!;
+  const searchArticlesLabel = nav.querySelector<HTMLElement>(
+    "[data-search-articles-label]",
+  )!;
+  const toggleTopicsBtn = browse.querySelector<HTMLButtonElement>(
+    "[data-toggle-topics]",
+  );
+  const extraTopics = Array.from(
+    browse.querySelectorAll<HTMLElement>("[data-extra-topic]"),
+  );
+  const current = browse
+    .querySelector("[aria-current=location]")
+    ?.getAttribute("href");
   let index: ReturnType<typeof indexEntries> | undefined;
+
+  function setTopicsExpanded(expanded: boolean) {
+    if (!toggleTopicsBtn) return;
+    toggleTopicsBtn.setAttribute("aria-expanded", String(expanded));
+    toggleTopicsBtn.textContent = expanded
+      ? "Λιγότερα"
+      : `Δες όλα (${toggleTopicsBtn.dataset.total})`;
+    for (const item of extraTopics) item.hidden = !expanded;
+  }
+
+  toggleTopicsBtn?.addEventListener("click", () => {
+    const expanded = toggleTopicsBtn.getAttribute("aria-expanded") === "true";
+    setTopicsExpanded(!expanded);
+  });
+
   function filter() {
     nav.scrollTop = 0;
-    browse.hidden = Boolean(input.value.trim());
+    const query = input.value.trim();
+    browse.hidden = Boolean(query);
     results.replaceChildren();
     status.textContent = "";
+    searchArticlesBtn.hidden = true;
     if (!browse.hidden) return;
     index ??= indexEntries(
       Array.from(
-        browse.querySelectorAll<HTMLAnchorElement>("li a"),
+        browse.querySelectorAll<HTMLAnchorElement>("[data-topic-list] a"),
         (link) => ({
           slug: link.pathname,
-          title: link.textContent.trim(),
+          title:
+            link.querySelector("span > span, span")?.textContent?.trim() ??
+            link.textContent.trim(),
           keywords: "",
         }),
       ),
     );
-    const matches = search(index, input.value);
+    const matches = search(index, query);
     status.textContent = matches.length
       ? `Αποτελέσματα (${matches.length})`
       : "Δεν βρέθηκαν κατηγορίες ή θέματα.";
+    if (!matches.length) {
+      searchArticlesLabel.textContent = `Αναζήτηση άρθρων για «${query}»`;
+      searchArticlesBtn.hidden = false;
+    }
     for (const entry of matches) {
       const item = template.content.cloneNode(true) as DocumentFragment;
       const link = item.querySelector("a")!;
@@ -132,9 +232,15 @@ const row =
       results.append(item);
     }
   }
+  searchArticlesBtn.addEventListener("click", () => {
+    const query = input.value.trim();
+    dialog.close();
+    window.dispatchEvent(new CustomEvent("jogo-search", { detail: query }));
+  });
   input.addEventListener("input", filter);
   dialog.addEventListener("close", () => {
     input.value = "";
+    setTopicsExpanded(false);
     filter();
   });
 </script>

@@ -1,5 +1,5 @@
 ---
-import { Check, LinkHorizontal } from "@lucide/astro";
+import { Check, LinkHorizontal, Share2 } from "@lucide/astro";
 interface Props {
   url: string;
   title: string;
@@ -7,13 +7,23 @@ interface Props {
 }
 const { url, title } = Astro.props;
 const buttonClassName =
-  "flex h-10 w-10 items-center justify-center rounded-full border border-border transition-colors hover:bg-muted";
+  "flex size-11 items-center justify-center rounded-full border border-border transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring";
 ---
 
 <div
   data-share={url}
-  class:list={["flex items-center gap-2", Astro.props.class]}
+  data-share-title={title}
+  class:list={["relative flex items-center gap-2", Astro.props.class]}
 >
+  <button
+    type="button"
+    hidden
+    data-native-share
+    aria-label="Κοινοποίηση άρθρου"
+    class:list={[buttonClassName, "cursor-pointer"]}
+  >
+    <Share2 class="size-4" />
+  </button>
   <a
     href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
     target="_blank"
@@ -39,31 +49,51 @@ const buttonClassName =
 
   <button
     type="button"
+    data-copy-link
     aria-label="Αντιγραφή συνδέσμου"
     class:list={[buttonClassName, "group cursor-pointer"]}
   >
     <Check class="size-4 hidden group-data-copied:block" />
     <LinkHorizontal class="size-4 group-data-copied:hidden" />
   </button>
-  <span role="status" class="text-xs text-muted-foreground empty:hidden"></span>
+  <span
+    role="status"
+    class="absolute top-full right-0 z-10 mt-1.5 whitespace-nowrap rounded-md border border-border bg-popover px-2.5 py-1 text-xs font-medium text-popover-foreground shadow-sm empty:hidden"
+  ></span>
 </div>
 <script>
+  const canNativeShare = typeof navigator.share === "function";
   for (const bar of document.querySelectorAll<HTMLElement>("[data-share]")) {
-    const button = bar.querySelector("button")!;
+    const copyButton =
+      bar.querySelector<HTMLButtonElement>("[data-copy-link]")!;
+    const nativeButton = bar.querySelector<HTMLButtonElement>(
+      "[data-native-share]",
+    )!;
     const status = bar.querySelector('[role="status"]')!;
     const url = bar.dataset.share!;
+    const title = bar.dataset.shareTitle ?? document.title;
     let timer: number;
     function reset() {
       status.replaceChildren();
-      button.removeAttribute("data-copied");
+      copyButton.removeAttribute("data-copied");
     }
-    button.addEventListener("click", async () => {
+    if (canNativeShare) {
+      nativeButton.hidden = false;
+      nativeButton.addEventListener("click", async () => {
+        try {
+          await navigator.share({ title, url });
+        } catch {
+          // User cancelled or share sheet dismissed.
+        }
+      });
+    }
+    copyButton.addEventListener("click", async () => {
       window.clearTimeout(timer);
       reset();
       try {
         await navigator.clipboard.writeText(url);
         status.textContent = "Αντιγράφηκε!";
-        button.toggleAttribute("data-copied", true);
+        copyButton.toggleAttribute("data-copied", true);
         timer = window.setTimeout(reset, 2000);
       } catch {
         const fallback = document.createElement("a");

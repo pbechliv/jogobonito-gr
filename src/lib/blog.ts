@@ -14,6 +14,12 @@ export const articles = posts.sort(
     b.data.publishedDate.localeCompare(a.data.publishedDate) ||
     a.id.localeCompare(b.id),
 );
+export const tagCounts = new Map<string, number>();
+for (const post of articles) {
+  for (const slug of post.data.tags) {
+    tagCounts.set(slug, (tagCounts.get(slug) ?? 0) + 1);
+  }
+}
 export function postTags(post: Article) {
   return post.data.tags.map((slug) => {
     const tag = tags.find((t) => t.slug === slug);

@@ -14,7 +14,10 @@ const Heading = hero ? "h1" : "h2";
 const coverTitle = post.data.coverTitle ?? title;
 ---
 
-<a href={"/post/" + slug} class="group block min-w-0">
+<a
+  href={"/post/" + slug}
+  class="group block min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+>
   <article class:list={["relative", hero && "cover"]}>
     <div
       class:list={["overflow-hidden", hero ? "cover-photo" : "aspect-video"]}

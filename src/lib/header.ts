@@ -83,10 +83,14 @@ for (const trigger of header.querySelectorAll<HTMLButtonElement>(
   const hover = trigger.closest<HTMLElement>("[data-hover-menu]");
   if (hover) {
     let timer: number;
+    let hoveredAt = 0;
     hover.addEventListener("pointerenter", (event) => {
       if (event.pointerType !== "mouse") return;
       clearTimeout(timer);
-      if (!isOpen()) popup.showPopover();
+      if (!isOpen()) {
+        popup.showPopover();
+        hoveredAt = Date.now();
+      }
       place();
     });
     hover.addEventListener("pointerleave", () => {
@@ -94,11 +98,38 @@ for (const trigger of header.querySelectorAll<HTMLButtonElement>(
         if (!popup.matches(":focus-within")) popup.hidePopover();
       }, 150);
     });
-    // The pointer already opened this popover before the click.
+    // Ignore an accidental click immediately after hover opened the popover,
+    // while still allowing deliberate clicks later to toggle it closed.
     trigger.addEventListener("click", (event) => {
-      if (event.detail && isOpen()) event.preventDefault();
+      if (event.detail && isOpen() && Date.now() - hoveredAt < 300) {
+        event.preventDefault();
+      }
     });
   } else {
+    const syncTheme = (current?: string | null) => {
+      let choice = current;
+      if (!choice) {
+        try {
+          choice = localStorage.getItem("theme");
+        } catch {}
+      }
+      choice ||= "system";
+      for (const button of popup.querySelectorAll<HTMLButtonElement>(
+        "[data-theme]",
+      )) {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.theme === choice),
+        );
+      }
+    };
+    syncTheme();
+    window.addEventListener("jogo-theme", (event) =>
+      syncTheme((event as CustomEvent<string>).detail),
+    );
+    window.addEventListener("storage", (event) => {
+      if (event.key === "theme") syncTheme(event.newValue);
+    });
     popup.addEventListener("click", (event) => {
       const choice =
         event.target instanceof Element &&
@@ -112,3 +143,30 @@ for (const trigger of header.querySelectorAll<HTMLButtonElement>(
     });
   }
 }
+
+document.addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.isComposing) return;
+  const searchTrigger = header.querySelector<HTMLButtonElement>(
+    '[aria-controls="archive-search"]',
+  );
+  if (!searchTrigger) return;
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    searchTrigger.click();
+    return;
+  }
+  if (
+    event.key === "/" &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    !(
+      event.target instanceof HTMLElement &&
+      (event.target.isContentEditable ||
+        ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName))
+    )
+  ) {
+    event.preventDefault();
+    searchTrigger.click();
+  }
+});

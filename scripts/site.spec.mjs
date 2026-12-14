@@ -27,11 +27,19 @@ test("theme persists and tracks system changes", async ({ page }) => {
   const button = page.getByRole("button", { name: "Αλλαγή θέματος" });
   await button.focus();
   await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Αυτόματο" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.getByText("Σκοτεινό", { exact: true }).click();
   await expect(root).toHaveClass(/dark/);
   await page.reload();
   await expect(root).toHaveClass(/dark/);
   await button.click();
+  await expect(page.getByRole("button", { name: "Σκοτεινό" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.getByText("Αυτόματο", { exact: true }).click();
   await expect(root).not.toHaveClass(/dark/);
   await page.emulateMedia({ colorScheme: "dark" });
@@ -226,7 +234,7 @@ test("mobile menu filters topics, marks the active section and resets on close",
   const dialog = page.getByRole("dialog");
   const current = dialog.getByRole("link", { name: "Ποδόσφαιρο" });
   await expect(current).toHaveAttribute("aria-current", "location");
-  await expect(current).toHaveCSS("text-decoration-line", "underline");
+  await expect(current).toHaveCSS("border-left-width", "4px");
   const filter = dialog.getByRole("searchbox");
   await expect(filter).not.toBeFocused();
   await dialog
@@ -238,11 +246,15 @@ test("mobile menu filters topics, marks the active section and resets on close",
   await expect(topic).toBeInViewport();
   await filter.fill("xxxxxx");
   await expect(dialog.getByRole("status")).toContainText("Δεν βρέθηκαν");
+  await expect(
+    dialog.getByRole("button", { name: /Αναζήτηση άρθρων για/ }),
+  ).toBeVisible();
   await dialog.getByRole("button", { name: "Κλείσιμο" }).click();
   await expect(dialog).not.toBeVisible();
   await expect(trigger).toBeFocused();
   await trigger.click();
   await expect(filter).toHaveValue("");
+  await dialog.getByRole("button", { name: /Δες όλα/ }).click();
   await topic.click();
   await expect(page.locator("main h1")).toHaveText("Σόκρατες");
 });
