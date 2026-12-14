@@ -324,3 +324,49 @@ test("archive search retries on failure and returns focus after Escape", async (
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(trigger).toBeFocused();
 });
+
+test("X embeds keep a fallback link offline and sync with theme changes when loaded", async ({
+  page,
+}) => {
+  const slug =
+    "/post/faoyler-kai-ooyen-oi-neoteroi-poy-eftasan-ta-100-gkol-stin-premier-ligk";
+  await page.goto(origin + slug);
+  const figure = page.locator("figure[data-x-embed='1244957809105666048']");
+  const fallback = figure.locator(":scope > a");
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toHaveAttribute(
+    "href",
+    "https://x.com/OptaJoe/status/1244957809105666048",
+  );
+
+  await page.route("https://platform.twitter.com/widgets.js", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: `
+        window.twttr = {
+          widgets: {
+            createTweet: async (id, container, options) => {
+              const card = document.createElement("div");
+              card.dataset.mockTweet = id;
+              card.dataset.theme = options.theme;
+              card.dataset.lang = options.lang;
+              container.append(card);
+              return card;
+            },
+          },
+        };
+      `,
+    }),
+  );
+
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto(origin + slug);
+  const card = figure.locator("[data-mock-tweet='1244957809105666048']");
+  await expect(card).toHaveAttribute("data-theme", "light");
+  await expect(card).toHaveAttribute("data-lang", "el");
+  await expect(fallback).toBeHidden();
+
+  await page.getByRole("button", { name: "Αλλαγή θέματος" }).click();
+  await page.getByText("Σκοτεινό", { exact: true }).click();
+  await expect(card).toHaveAttribute("data-theme", "dark");
+});

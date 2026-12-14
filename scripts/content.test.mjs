@@ -167,3 +167,26 @@ test("migration embeds retain player links and reject unrelated hosts", () => {
     undefined,
   );
 });
+
+test("X and Twitter status URLs resolve to tweet embeds and reject other paths", () => {
+  for (const href of [
+    "https://x.com/OptaJoe/status/1244957809105666048",
+    "https://www.x.com/OptaJoe/status/1244957809105666048?s=20",
+    "https://mobile.twitter.com/OptaJoe/statuses/1244957809105666048/photo/1",
+    "https://twitter.com/i/web/status/1244957809105666048",
+  ]) {
+    assert.deepEqual(embedFor(href), {
+      title: "X",
+      tweetId: "1244957809105666048",
+      link: href,
+    });
+  }
+  for (const invalid of [
+    "https://x.com/OptaJoe",
+    "https://twitter.com/hashtag/OptaPLSeasons",
+    "https://x.com/OptaJoe/status/not-a-number",
+    "https://x.com.example/OptaJoe/status/1244957809105666048",
+  ]) {
+    assert.equal(embedFor(invalid), undefined);
+  }
+});

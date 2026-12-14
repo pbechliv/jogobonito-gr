@@ -47,7 +47,7 @@ content:
           label: "{fields.name}"
       - name: body
         label: Κείμενο
-        description: Για βίντεο YouTube ή ανάρτηση Facebook, βάλτε τον σύνδεσμο σε ξεχωριστή παράγραφο.
+        description: Για βίντεο YouTube ή ανάρτηση Facebook ή X, βάλτε τον σύνδεσμο σε ξεχωριστή παράγραφο.
         type: rich-text
         required: true
         options:
@@ -55,6 +55,8 @@ content:
           snippets:
             - label: YouTube
               source: "[YouTube](https://www.youtube.com/embed/VIDEO_ID)"
+            - label: X
+              source: "[X](https://x.com/USER/status/POST_ID)"
   - name: tags
     label: Κατηγορίες
     type: collection

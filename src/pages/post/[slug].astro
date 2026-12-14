@@ -109,3 +109,7 @@ const url = new URL("/post/" + post.id, Astro.site).href;
     )}
   </article>
 </Layout>
+<script>
+  import { mountXEmbeds } from "@jogo/lib/x-embeds";
+  mountXEmbeds();
+</script>

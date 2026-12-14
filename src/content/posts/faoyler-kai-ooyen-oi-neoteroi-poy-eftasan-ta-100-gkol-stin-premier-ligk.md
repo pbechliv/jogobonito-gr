@@ -42,9 +42,7 @@ tags:
 
 Ο Φάουλερ το πέτυχε τη σεζόν 1998/99 σε ηλικία 23 ετών και 282 ημερών, ενώ ο Όουεν έσπασε το ρεκόρ του τη σεζόν 2002/03 σε ηλικία 23 ετών και 133 ημερών.
 
-> 100 - At 23 years and 282 days old, Robbie Fowler became the youngest player to score 100 Premier League goals, a feat which was surpassed by Michael Owen in the 2002-03 campaign. God. [#OptaPLSeasons](https://twitter.com/hashtag/OptaPLSeasons?src=hash&ref_src=twsrc%5Etfw) [pic.twitter.com/idZirGgKJN](https://t.co/idZirGgKJN)
->
-> — OptaJoe (@OptaJoe) [March 31, 2020](https://twitter.com/OptaJoe/status/1244957809105666048?ref_src=twsrc%5Etfw)
+[X](https://x.com/OptaJoe/status/1244957809105666048)
 
 Σίγουρα οι φίλοι των «κόκκινων» θα ήθελαν η συνύπαρξη των δύο σπουδαίων επιθετικών να είχε αποφέρει περισσότερα τρόπαια για την ομάδα τους, αλλά τουλάχιστον τους είδαν να πανηγυρίζουν το τρεμπλ των Κυπέλλων το 2000/01 (Κύπελλο UEFA, Κύπελλο Αγγλίας και Λιγκ), στο οποίο προστέθηκαν το ευρωπαϊκό Σούπερ Καπ και το Τσάριτι Σιλντ.
 

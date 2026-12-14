@@ -94,6 +94,27 @@ export function embedFor(href) {
     };
   }
   if (
+    [
+      "x.com",
+      "www.x.com",
+      "mobile.x.com",
+      "twitter.com",
+      "www.twitter.com",
+      "mobile.twitter.com",
+    ].includes(url.host)
+  ) {
+    const tweet = url.pathname.match(
+      /^\/(?:i(?:\/web)?|[a-zA-Z0-9_]{1,15})\/status(?:es)?\/(\d{1,20})(?:\/(?:photo|video)\/\d+)?\/?$/,
+    )?.[1];
+    if (tweet) {
+      return {
+        title: "X",
+        tweetId: tweet,
+        link: href,
+      };
+    }
+  }
+  if (
     url.origin === "https://www.facebook.com" &&
     ["/plugins/post.php", "/plugins/video.php"].includes(url.pathname)
   ) {
@@ -157,6 +178,13 @@ export function articleLinks() {
       if (!embed) return;
       a.properties.href = embed.link;
       node.tagName = "figure";
+      if (embed.tweetId) {
+        node.properties = {
+          className: ["x-embed"],
+          dataXEmbed: embed.tweetId,
+        };
+        return;
+      }
       node.children.unshift({
         type: "element",
         tagName: "iframe",

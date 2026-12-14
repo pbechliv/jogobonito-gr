@@ -168,9 +168,19 @@ for (const route of pages) {
   const content = [...walk(body)];
   const frames = content.filter((n) => n.tagName === "iframe");
   for (const n of frames) assert.ok(embedFor(attr(n, "src")));
+  const xEmbeds = content.filter(
+    (n) => n.tagName === "figure" && attr(n, "data-x-embed"),
+  );
+  for (const n of xEmbeds) {
+    const link = n.childNodes?.find((c) => c.tagName === "a");
+    assert.equal(
+      embedFor(attr(link, "href"))?.tweetId,
+      attr(n, "data-x-embed"),
+    );
+  }
   const photos = content.filter((n) => n.tagName === "img");
   const grids = content.filter((n) => n.tagName === "table");
-  embeds += frames.length;
+  embeds += frames.length + xEmbeds.length;
   images += photos.length;
   tables += grids.length;
   if (snapshot) {
