@@ -52,8 +52,8 @@ tags:
 
 ### Tα καλύτερα γκολ του Φάουλερ για τη Λίβερπουλ
 
-[https://www.youtube.com/watch?v=2moBpHM\_kBA&amp;t=4s](https://www.youtube.com/watch?v=2moBpHM_kBA&t=4s)
+[https://youtu.be/2moBpHM\_kBA](https://youtu.be/2moBpHM_kBA)
 
 ### Δέκα από τα καλύτερα γκολ του Όουεν για τη Λίβερπουλ
 
-[YouTube](https://www.youtube.com/embed/pEquDcd6G9U)
+[https://youtu.be/pEquDcd6G9U](https://youtu.be/pEquDcd6G9U)
