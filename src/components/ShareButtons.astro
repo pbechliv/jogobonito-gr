@@ -1,5 +1,5 @@
 ---
-import { Check, Link2 } from "@lucide/astro";
+import { Check, LinkHorizontal } from "@lucide/astro";
 interface Props {
   url: string;
   title: string;
@@ -43,7 +43,7 @@ const buttonClassName =
     class:list={[buttonClassName, "group cursor-pointer"]}
   >
     <Check class="size-4 hidden group-data-copied:block" />
-    <Link2 class="size-4 group-data-copied:hidden" />
+    <LinkHorizontal class="size-4 group-data-copied:hidden" />
   </button>
   <span role="status" class="text-xs text-muted-foreground empty:hidden"></span>
 </div>

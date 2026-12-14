@@ -16,7 +16,7 @@ const pages = files
   .map((path) => (path === "/index.html" ? "/" : path.slice(0, -5)));
 
 // Vite fingerprints can differ between a local build and the deployment.
-// Discover images, srcsets, styles, fonts and island chunks from the host.
+// Discover images, srcsets, styles, fonts and script chunks from the host.
 const assets = new Set(
   files.filter(
     (path) => !path.endsWith(".html") && !path.startsWith("/_astro/"),

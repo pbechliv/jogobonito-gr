@@ -8,42 +8,42 @@
     "preview": "astro preview --port 4000",
     "start": "pnpm preview",
     "check": "astro check",
-    "lint": "eslint .",
+    "lint": "oxlint --deny-warnings",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
     "verify": "node scripts/verify-site.mjs",
     "test": "node --test scripts/*.test.mjs",
     "test:browser": "playwright test scripts/site.spec.mjs --workers=1",
     "verify:host": "node scripts/verify-host.mjs"
   },
   "engines": {
-    "node": ">=24"
+    "node": "26.x"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/roboto-condensed": "^5.3.1",
-    "@lucide/astro": "1.48.0",
+    "@lucide/astro": "1.91.0",
     "@tailwindcss/typography": "0.5.20",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.1",
     "sharp": "^0.35.6",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "unist-util-visit": "^5.2.0",
     "yaml": "^2.9.1"
   },
-  "packageManager": "pnpm@12.6.0+sha512.3ef68f951cb111ac204b4a5a16f0b2ddf0da56a96e0413e81d855d9f0b55ef926714709028e1cd00c405c2c5fb7b9e8ec4dc46777c805d0373c2f2ff00fd20ec",
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/compiler-rs": "0.5.3",
     "@playwright/test": "^1.66.0",
-    "@types/node": "24.19.0",
-    "eslint": "^9.39.5",
-    "eslint-plugin-astro": "^1.7.0",
+    "@types/node": "26.6.12",
     "mdast-util-gfm-table": "^2.0.1",
     "mdast-util-to-markdown": "^2.2.6",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "parse5": "^8.1.1",
-    "prettier": "^3.10.2",
-    "prettier-plugin-astro": "^1.1.2",
-    "typescript": "6.0.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript": "6.0.3"
   },
   "type": "module"
 }

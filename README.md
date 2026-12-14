@@ -10,16 +10,21 @@ The browser suite limits initial first-party JavaScript to 15 KiB gzipped on the
 
 ## Development
 
-Use Node 24 (see `.node-version`) and the pnpm version pinned in `package.json`.
+Use Node 26 (see `.node-version`) and the pnpm version pinned in `package.json`. Install Corepack separately if your Node distribution does not include it (`npm install --global corepack` and `corepack enable`).
 
 ```sh
 corepack pnpm install --frozen-lockfile
 pnpm dev
 ```
 
+`pnpm format` runs Oxfmt, including on Astro components. Use `pnpm format:check` to check formatting without writing files. Published posts and tags in `src/content/` are excluded.
+
+`pnpm lint` runs Oxlint on JavaScript, TypeScript and Astro script blocks. `pnpm check` runs Astro’s template and type checks with TypeScript 6. Keep TypeScript on 6 until `astro check` supports a newer major version.
+
 Open [localhost:4000](http://localhost:4000). To test the static output, stop the dev server and run:
 
 ```sh
+pnpm format:check
 pnpm lint
 pnpm check
 pnpm test

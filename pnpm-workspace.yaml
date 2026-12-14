@@ -1,2 +1,7 @@
 allowBuilds:
   sharp: true
+
+# Remove when typography, SVGO and css-select accept the patched parsers.
+overrides:
+  "postcss-selector-parser@6.0.10": "6.1.6"
+  "css-what@^7.0.0": "8.1.0"

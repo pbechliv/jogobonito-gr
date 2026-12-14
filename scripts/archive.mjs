@@ -41,7 +41,7 @@ for (const mode of ["published", "preview"]) {
   const snapshot = {};
   for (const kind of ["locales", "content_types", "entries", "assets"]) {
     const items = [];
-    do {
+    for (;;) {
       const url = new URL(
         "https://" +
           (preview ? "preview" : "cdn") +
@@ -60,7 +60,7 @@ for (const mode of ["published", "preview"]) {
       if (items.length === page.total) break;
       if (!page.items.length || items.length > page.total)
         throw Error("Inconsistent pagination");
-    } while (true);
+    }
     snapshot[kind] = items;
     console.log(mode, kind, items.length);
   }
