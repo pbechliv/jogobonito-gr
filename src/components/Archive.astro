@@ -14,19 +14,20 @@ const hero = !tag && page === 1 && posts.length > 0;
     {hero && <Card post={posts[0]} hero />}
     <div>
       <header class="mb-6 flex items-center gap-4 border-b-2 border-foreground pb-3">
-        {!hero && (
-          <h1 class="font-display text-4xl font-black tracking-tight md:text-5xl">
-            {tag?.name ?? "Αρχείο"}
-          </h1>
-        )}
-        {hero && (
+        {hero ? (
           <h2 class="font-display text-4xl font-black tracking-tight">
-            Το αρχείο
+            Όλα τα άρθρα
           </h2>
+        ) : (
+          <>
+            <h1 class="font-display text-4xl font-black tracking-tight md:text-5xl">
+              {tag?.name ?? "Αρχείο"}
+            </h1>
+            <span class="ml-auto shrink-0 text-sm font-medium text-muted-foreground">
+              {total} {total === 1 ? "άρθρο" : "άρθρα"}
+            </span>
+          </>
         )}
-        <span class="ml-auto shrink-0 text-sm font-medium text-muted-foreground">
-          {total} {total === 1 ? "άρθρο" : "άρθρα"}
-        </span>
       </header>
       <div class="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
         {posts.slice(hero ? 1 : 0).map((post, index) => (
