@@ -1,7 +1,9 @@
 ---
 title: "Φάουλερ και Όουεν: Οι νεότεροι που έφτασαν τα 100 γκολ στην Πρέμιερ Λιγκ"
 slug: faoyler-kai-ooyen-oi-neoteroi-poy-eftasan-ta-100-gkol-stin-premier-ligk
-lead: "Τα δύο παιδιά - θαύματα της Λίβερπουλ υπεραγαπήθηκαν από τους οπαδούς των «κόκκινων». "
+lead: >-
+  Τα δύο παιδιά - θαύματα της Λίβερπουλ υπεραγαπήθηκαν από τους οπαδούς των
+  «κόκκινων». 
 publishedDate: 2020-04-04
 mainImage: ../../assets/images/posts/1KhXVNHuVAf2iDRFCOivoS.webp
 mainImageAlt: "Φάουλερ και Όουεν: Οι νεότεροι που έφτασαν τα 100 γκολ στην Πρέμιερ Λιγκ"
@@ -11,7 +13,6 @@ tags:
   - agglia
   - liverpoyl
 ---
-
 Η [Λίβερπουλ](/tag/liverpoyl/1) τη δεκαετία του 1990 μπορεί είχε να επιδείξει τίτλους που μετριούνταν στα δάχτυλα του ενός χεριού, αλλά οι οπαδοί της απόλαυσαν δύο επιθετικούς που αγαπήθηκαν πολύ.
 
 Πρώτος και καλύτερος ο Ρόμπι Φάουλερ, ο «Θεός» για τους οπαδούς των «κόκκινων». Αν και οπαδός της Έβερτον ως παιδί, έγινε θρύλος στην ιστορία της ομάδας χάρη στην τρομερή αποτελεσματικότητά του μπροστά στο τέρμα, αλλα και κινήσεις που έδειχναν χαρακτήρα και εκτός γηπέδου, όπως όταν [στήριξε τους λιμενεργάτες](/post/otan-o-rompi-faoyler-stirikse-toys-apolymenoys-limenergates-toy-liverpoyl) της πόλης.
@@ -28,12 +29,12 @@ tags:
 
 Ας δούμε τις συμμετοχές και τα γκολ τους ανά χρονιά στην Πρέμιερ Λιγκ όσο συνυπήρξαν στην ομάδα:
 
-* 1996/97: Φάουλερ 32 συμμετοχές, 18 γκολ – Όουεν 2 συμμετοχές, 1 γκολ
-* 1997/98: Φάουλερ 20 συμμετοχές, 9 γκολ – Όουεν 36 συμμετοχές, 18 γκολ
-* 1998/99: Φάουλερ 25 συμμετοχές, 14 γκολ – Όουεν 30 συμμετοχές, 18 γκολ
-* 1999/00: Φάουλερ 14 συμμετοχές, 3 γκολ – Όουεν 27 συμμετοχές, 11 γκολ
-* 2000/01: Φάουλερ 27 συμμετοχές, 8 γκολ – Όουεν 28 συμμετοχές, 16 γκολ
-* 2001/02: Φάουλερ 10 συμμετοχές, 3 γκολ (αποχώρησε τον Δεκέμβριο) – Όουεν 29 συμμετοχές, 19 γκολ
+- 1996/97: Φάουλερ 32 συμμετοχές, 18 γκολ – Όουεν 2 συμμετοχές, 1 γκολ
+- 1997/98: Φάουλερ 20 συμμετοχές, 9 γκολ – Όουεν 36 συμμετοχές, 18 γκολ
+- 1998/99: Φάουλερ 25 συμμετοχές, 14 γκολ – Όουεν 30 συμμετοχές, 18 γκολ
+- 1999/00: Φάουλερ 14 συμμετοχές, 3 γκολ – Όουεν 27 συμμετοχές, 11 γκολ
+- 2000/01: Φάουλερ 27 συμμετοχές, 8 γκολ – Όουεν 28 συμμετοχές, 16 γκολ
+- 2001/02: Φάουλερ 10 συμμετοχές, 3 γκολ (αποχώρησε τον Δεκέμβριο) – Όουεν 29 συμμετοχές, 19 γκολ
 
 ### Το δικό τους ρεκόρ
 
@@ -41,7 +42,7 @@ tags:
 
 Ο Φάουλερ το πέτυχε τη σεζόν 1998/99 σε ηλικία 23 ετών και 282 ημερών, ενώ ο Όουεν έσπασε το ρεκόρ του τη σεζόν 2002/03 σε ηλικία 23 ετών και 133 ημερών.
 
-> 100 - At 23 years and 282 days old, Robbie Fowler became the youngest player to score 100 Premier League goals, a feat which was surpassed by Michael Owen in the 2002-03 campaign. God. [#OptaPLSeasons](https://twitter.com/hashtag/OptaPLSeasons?src=hash\&ref_src=twsrc%5Etfw) [pic.twitter.com/idZirGgKJN](https://t.co/idZirGgKJN)
+> 100 - At 23 years and 282 days old, Robbie Fowler became the youngest player to score 100 Premier League goals, a feat which was surpassed by Michael Owen in the 2002-03 campaign. God. [#OptaPLSeasons](https://twitter.com/hashtag/OptaPLSeasons?src=hash&ref_src=twsrc%5Etfw) [pic.twitter.com/idZirGgKJN](https://t.co/idZirGgKJN)
 >
 > — OptaJoe (@OptaJoe) [March 31, 2020](https://twitter.com/OptaJoe/status/1244957809105666048?ref_src=twsrc%5Etfw)
 
@@ -51,7 +52,7 @@ tags:
 
 ### Δέκα από τα καλύτερα γκολ του Φάουλερ για τη Λίβερπουλ
 
-[YouTube](https://www.youtube.com/embed/PszDFDQrRyA)
+&lt;iframe width="1337" height="752" src="[https://www.youtube.com/embed/2moBpHM\_kBA](https://www.youtube.com/embed/2moBpHM_kBA)" title="ROBBIE FOWLER 🏴󠁧󠁢󠁥󠁮󠁧󠁿 – GOD OF ANFIELD 👑🔴 | BEST GOALS COMPILATION " frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen&gt;&lt;/iframe&gt;
 
 ### Δέκα από τα καλύτερα γκολ του Όουεν για τη Λίβερπουλ
 
