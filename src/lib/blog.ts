@@ -1,9 +1,11 @@
-import { getCollection, type CollectionEntry } from "astro:content";
+import { getCollection, getEntry, type CollectionEntry } from "astro:content";
+import { orderHomeArticles } from "@jogo/lib/featured";
 import { sortTagsMainFirst } from "@jogo/lib/sort-tags";
 import { PAGE_SIZE } from "@jogo/lib/page-size";
 export type Article = CollectionEntry<"posts">;
 const posts = await getCollection("posts");
 const categories = await getCollection("tags");
+const home = await getEntry("home", "home");
 for (const entry of [...posts, ...categories]) {
   if (entry.id !== entry.data.slug)
     throw Error("Slug and filename differ: " + entry.filePath);
@@ -13,6 +15,11 @@ export const articles = posts.sort(
   (a, b) =>
     b.data.publishedDate.localeCompare(a.data.publishedDate) ||
     a.id.localeCompare(b.id),
+);
+const homeArticles = orderHomeArticles(
+  articles,
+  (post) => post.id,
+  home?.data.featuredPost,
 );
 export const tagCounts = new Map<string, number>();
 for (const post of articles) {
@@ -42,7 +49,7 @@ export function related(post: Article) {
 export function archive(slug?: string) {
   const all = slug
     ? articles.filter((a) => a.data.tags.includes(slug))
-    : articles;
+    : homeArticles;
   return Array.from(
     { length: Math.max(1, Math.ceil(all.length / PAGE_SIZE)) },
     (_, i) => ({

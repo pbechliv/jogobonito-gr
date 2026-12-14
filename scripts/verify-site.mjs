@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { parse, parseFragment } from "parse5";
 import { parse as yaml } from "yaml";
+import { orderHomeArticles } from "../src/lib/featured.ts";
 import { PAGE_SIZE } from "../src/lib/page-size.ts";
 import { checkLink, site } from "./site-checks.mjs";
 import {
@@ -15,6 +16,7 @@ const config = yaml(read(".pages.yml"));
 const collection = (name) => config.content.find((c) => c.name === name);
 const posts = collection("posts");
 const tags = collection("tags");
+const home = collection("home");
 const files = (dir, ext) => readdirSync(dir).filter((f) => f.endsWith(ext));
 const articles = files(posts.path, ".md")
   .map((file) =>
@@ -28,13 +30,19 @@ const articles = files(posts.path, ".md")
 const categories = files(tags.path, ".json").map((file) =>
   JSON.parse(read(tags.path + "/" + file)),
 );
+const homeData = JSON.parse(read(home.path));
+const homeArticles = orderHomeArticles(
+  articles,
+  (a) => a.slug,
+  homeData.featuredPost,
+);
 assert.ok(articles.length && categories.length);
 const pages = new Set(["/404", ...articles.map((a) => "/post/" + a.slug)]);
 const listings = new Map();
 for (const slug of [null, ...categories.map((t) => t.slug)]) {
   const subset = slug
     ? articles.filter((a) => a.tags.includes(slug))
-    : articles;
+    : homeArticles;
   for (
     let offset = 0;
     offset < Math.max(1, subset.length);

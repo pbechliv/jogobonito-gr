@@ -37,4 +37,17 @@ const posts = defineCollection({
       tags: z.array(slug),
     }),
 });
-export const collections = { tags, posts };
+const home = defineCollection({
+  loader: glob({
+    base: "./src/content",
+    pattern: "home.json",
+    generateId: () => "home",
+  }),
+  schema: z.object({
+    featuredPost: z.preprocess(
+      (value) => (value === "" || value === null ? undefined : value),
+      slug.optional(),
+    ),
+  }),
+});
+export const collections = { tags, posts, home };

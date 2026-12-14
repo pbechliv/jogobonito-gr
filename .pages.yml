@@ -8,6 +8,21 @@ media:
   maxsize: 8MB
   rename: random
 content:
+  - name: home
+    label: Αρχική σελίδα
+    type: file
+    path: src/content/home.json
+    fields:
+      - name: featuredPost
+        label: Κεντρικό άρθρο
+        description: Επιλέξτε άρθρο για την κορυφή της αρχικής σελίδας. Αφήστε το κενό για να εμφανίζεται αυτόματα το πιο πρόσφατο.
+        type: reference
+        required: false
+        options:
+          collection: posts
+          value: "{slug}"
+          label: "{fields.title}"
+          search: title,slug
   - name: posts
     label: Άρθρα
     type: collection

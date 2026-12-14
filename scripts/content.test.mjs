@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { stringify } from "yaml";
+import { orderHomeArticles } from "../src/lib/featured.ts";
 import { readingTime } from "../src/lib/reading-time.ts";
 import {
   articleHref,
@@ -48,12 +49,15 @@ function fixture(t) {
     );
   };
   article("post.md");
+  const home = (data) =>
+    writeFileSync(join(root, "src/content/home.json"), JSON.stringify(data));
+  home({ featuredPost: null });
   const run = () =>
     spawnSync(process.execPath, [resolve("scripts/validate-content.mjs")], {
       cwd: root,
       encoding: "utf8",
     });
-  return { article, run };
+  return { article, home, run };
 }
 
 test("valid publication date, tag and local cover", (t) => {
@@ -84,6 +88,42 @@ for (const [label, file, fields, message] of [
     assert.match(result.stderr, message);
   });
 }
+test("homepage featuredPost accepts null, empty, or an existing post slug", (t) => {
+  const { home, run } = fixture(t);
+  for (const featuredPost of [null, "", "post"]) {
+    home({ featuredPost });
+    const result = run();
+    assert.equal(result.status, 0, result.stderr);
+  }
+});
+test("reject unknown or non-string homepage featuredPost", (t) => {
+  const { home, run } = fixture(t);
+  for (const featuredPost of ["missing", 123]) {
+    home({ featuredPost });
+    const result = run();
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Unknown featured post/);
+  }
+});
+test("orderHomeArticles promotes the featured post without duplicating it", () => {
+  const items = [{ slug: "newest" }, { slug: "middle" }, { slug: "oldest" }];
+  assert.deepEqual(
+    orderHomeArticles(items, (a) => a.slug, null).map((a) => a.slug),
+    ["newest", "middle", "oldest"],
+  );
+  assert.deepEqual(
+    orderHomeArticles(items, (a) => a.slug, "").map((a) => a.slug),
+    ["newest", "middle", "oldest"],
+  );
+  assert.deepEqual(
+    orderHomeArticles(items, (a) => a.slug, "oldest").map((a) => a.slug),
+    ["oldest", "newest", "middle"],
+  );
+  assert.throws(
+    () => orderHomeArticles(items, (a) => a.slug, "missing"),
+    /Unknown featured post/,
+  );
+});
 test("internal links resolve to generated routes regardless of query strings", () => {
   const routes = new Set(["/", "/tag/sport/1"]);
   checkLink("/tag/sport/1?ref=post", "/", routes);

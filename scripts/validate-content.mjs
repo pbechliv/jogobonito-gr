@@ -27,6 +27,7 @@ for (const name of readdirSync(media.input)) {
     throw Error("Image extension mismatch: " + path);
 }
 const tagSlugs = new Set();
+const postSlugs = new Set();
 for (const type of ["tags", "posts"]) {
   const collection = config.content.find((c) => c.name === type);
   const pattern = new RegExp(
@@ -52,6 +53,7 @@ for (const type of ["tags", "posts"]) {
       tagSlugs.add(data.slug);
       continue;
     }
+    postSlugs.add(data.slug);
     if (
       data.coverTitle !== undefined &&
       (typeof data.coverTitle !== "string" || !data.coverTitle.trim())
@@ -90,3 +92,15 @@ for (const type of ["tags", "posts"]) {
       throw Error("Invalid cover: " + path);
   }
 }
+const home = config.content.find((c) => c.name === "home");
+const homeData = JSON.parse(readFileSync(home.path, "utf8"));
+if (!homeData || typeof homeData !== "object" || Array.isArray(homeData))
+  throw Error("Invalid home config: " + home.path);
+if (
+  homeData.featuredPost !== undefined &&
+  homeData.featuredPost !== null &&
+  homeData.featuredPost !== "" &&
+  (typeof homeData.featuredPost !== "string" ||
+    !postSlugs.has(homeData.featuredPost))
+)
+  throw Error("Unknown featured post: " + home.path);
