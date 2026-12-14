@@ -4,9 +4,7 @@ title: >-
   φιλικά και η γκολάρα του Σόκρατες
 slug: korinthians-kai-korinthian-kazoyals-mia-podosfairiki-sxesi-agapis-ta-dyo
 coverTitle: Κορίνθιανς και Κορίνθιαν - Κάζουαλς, μια ποδοσφαιρική σχέση αγάπης
-lead: >-
-  Η αγγλική ερασιτεχνική ομάδα Κορίνθιαν - Κάζουαλς ενέπνευσε τη δημιουργία της
-  Κορίνθιανς στη Βραζιλία - Τα δύο φιλικά και η γκολάρα του Σόκρατες
+lead: Τα δύο φιλικά και η γκολάρα του Σόκρατες
 publishedDate: 2025-03-04
 mainImage: ../../assets/images/posts/6tJkO4QqifaKXyBABTE8yz.webp
 mainImageAlt: >-
