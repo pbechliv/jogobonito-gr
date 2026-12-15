@@ -18,9 +18,16 @@ const coverTitle = post.data.coverTitle ?? title;
   href={"/post/" + slug}
   class="group block min-w-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 >
-  <article class:list={["relative", hero && "cover"]}>
+  <article
+    class:list={["relative", hero && "cover dark:ring-1 dark:ring-white/12"]}
+  >
     <div
-      class:list={["overflow-hidden", hero ? "cover-photo" : "aspect-video"]}
+      class:list={[
+        "relative overflow-hidden bg-muted",
+        hero
+          ? "cover-photo"
+          : "aspect-video after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-300 motion-safe:group-hover:after:scale-x-100 dark:ring-1 dark:ring-inset dark:ring-white/10",
+      ]}
     >
       <Image
         src={mainImage}
@@ -35,12 +42,15 @@ const coverTitle = post.data.coverTitle ?? title;
         class="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
       />
     </div>
-    <div class={hero ? "cover-copy" : "pt-4"}>
+    <div class={hero ? "cover-copy" : "pt-3.5"}>
       <div class="flex items-center gap-3 text-xs font-medium">
         {category && <span class="kicker">{category.name}</span>}
         <time
           datetime={post.data.publishedDate}
-          class={hero ? "opacity-80" : "text-muted-foreground"}
+          class:list={[
+            "tabular-nums",
+            hero ? "opacity-80" : "text-muted-foreground",
+          ]}
         >
           {date(post)}
         </time>
@@ -50,15 +60,15 @@ const coverTitle = post.data.coverTitle ?? title;
           "font-display font-extrabold tracking-tight text-balance",
           hero
             ? "cover-title"
-            : "mt-2 text-[1.65rem] leading-[1.09] group-hover:underline decoration-primary decoration-3 underline-offset-4",
+            : "mt-2 text-[1.6rem] leading-[1.1] group-hover:underline decoration-primary decoration-3 underline-offset-4",
         ]}
       >
         {hero ? coverTitle : title}
       </Heading>
-      {hero && (
+      {hero ? (
         <>
           <p class="mt-4 leading-relaxed opacity-85">{lead}</p>
-          <span class="mt-7 inline-flex items-center gap-4 rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">
+          <span class="mt-7 inline-flex items-center gap-3.5 rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-sm transition-colors group-hover:bg-primary/90">
             Διάβασε το άρθρο{" "}
             <ArrowRight
               size={18}
@@ -66,6 +76,12 @@ const coverTitle = post.data.coverTitle ?? title;
             />
           </span>
         </>
+      ) : (
+        lead && (
+          <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            {lead}
+          </p>
+        )
       )}
     </div>
   </article>
@@ -100,6 +116,7 @@ const coverTitle = post.data.coverTitle ?? title;
   }
   .cover-photo {
     aspect-ratio: 16/9;
+    border-bottom: 3px solid var(--primary);
   }
   .cover-title {
     margin-top: 1.25rem;
@@ -116,6 +133,8 @@ const coverTitle = post.data.coverTitle ?? title;
       grid-row: 1;
       position: relative;
       aspect-ratio: auto;
+      border-bottom: 0;
+      border-left: 3px solid var(--primary);
     }
     .cover-photo img {
       position: absolute;

@@ -80,13 +80,13 @@ const buildUri = (p: number) =>
                   : `Σελίδα ${target}`
           }
           class:list={[
-            "size-11 items-center justify-center border rounded-md text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+            "size-11 items-center justify-center border rounded-md font-display text-base font-extrabold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-ring",
             Math.abs(target - page) > 1 ? "hidden sm:flex" : "flex",
             isCurrent
-              ? "bg-primary border-transparent text-primary-foreground"
+              ? "bg-primary border-transparent text-primary-foreground shadow-xs"
               : disabled
                 ? "border-border/50 text-muted-foreground/40"
-                : "border-border text-foreground hover:bg-muted",
+                : "border-border text-foreground hover:border-foreground/40 hover:bg-accent",
           ]}
         >
           {item === "previous" ? (

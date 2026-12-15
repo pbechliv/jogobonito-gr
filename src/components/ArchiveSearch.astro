@@ -6,16 +6,21 @@ import SearchField from "./SearchField.astro";
 <dialog
   id="archive-search"
   aria-labelledby="archive-title"
-  class="m-0 w-full max-w-none max-h-[85dvh] bg-background text-foreground px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-5 sm:py-7 shadow-lg backdrop:bg-black/50"
+  class="m-0 w-full max-w-none max-h-[85dvh] overflow-hidden border-b-2 border-b-primary bg-background text-foreground px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-5 sm:py-7 shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-[2px]"
 >
   <div class="mx-auto flex min-h-0 w-full max-w-2xl flex-col gap-3 sm:gap-4">
     <div class="flex items-center justify-between gap-3">
-      <h2
-        id="archive-title"
-        class="font-display text-2xl font-bold sm:text-3xl"
-      >
-        Αναζήτηση στο αρχείο
-      </h2>
+      <div class="flex items-baseline gap-3">
+        <h2
+          id="archive-title"
+          class="font-display text-2xl font-extrabold tracking-tight sm:text-3xl"
+        >
+          Αναζήτηση στο αρχείο
+        </h2>
+        <span class="hidden text-xs text-muted-foreground sm:inline">
+          ↑↓ πλοήγηση · ESC κλείσιμο
+        </span>
+      </div>
       <form method="dialog">
         <button
           aria-label="Κλείσιμο"
@@ -38,10 +43,16 @@ import SearchField from "./SearchField.astro";
     >
       Δοκιμάστε ξανά
     </button>
-    <div
-      data-results
-      class="divide-y divide-border overflow-y-auto overscroll-contain"
-    ></div>
+    <div class="relative min-h-0 flex-1">
+      <div
+        data-results
+        class="h-full divide-y divide-border overflow-y-auto overscroll-contain pb-6"
+      ></div>
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-linear-to-t from-background to-transparent"
+      />
+    </div>
   </div>
 </dialog>
 <script>
@@ -64,27 +75,28 @@ import SearchField from "./SearchField.astro";
         const link = document.createElement("a");
         link.href = "/post/" + entry.slug;
         link.className =
-          "block rounded-md px-2 py-3 hover:bg-accent focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-ring";
+          "group block rounded-md px-3 py-3 transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-ring";
         if (entry.category || entry.date) {
           const meta = document.createElement("span");
           meta.className =
-            "mb-1 flex items-center gap-2 text-xs font-medium text-muted-foreground";
+            "mb-1 flex items-center gap-2.5 text-xs font-medium text-muted-foreground";
           if (entry.category) {
             const cat = document.createElement("span");
-            cat.className =
-              "font-display font-bold uppercase tracking-wider text-foreground/80";
+            cat.className = "kicker text-[0.78rem] text-foreground/85";
             cat.textContent = entry.category;
             meta.append(cat);
           }
           if (entry.date) {
             const time = document.createElement("span");
+            time.className = "tabular-nums";
             time.textContent = entry.date;
             meta.append(time);
           }
           link.append(meta);
         }
         const title = document.createElement("span");
-        title.className = "block font-display text-xl font-bold leading-snug";
+        title.className =
+          "block font-display text-xl font-bold leading-snug group-hover:underline decoration-primary decoration-2 underline-offset-4";
         title.textContent = entry.title;
         link.append(title);
         return link;

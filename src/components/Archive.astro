@@ -2,34 +2,47 @@
 import Layout from "./Layout.astro";
 import Card from "./Card.astro";
 import { archive, tags } from "@jogo/lib/blog";
+import { PAGE_SIZE } from "@jogo/lib/page-size";
 import Pagination from "./Pagination.astro";
 type Props = ReturnType<typeof archive>[number] & { slug?: string };
 const { posts, total, page, slug } = Astro.props;
 const tag = tags.find((t) => t.slug === slug);
 const hero = !tag && page === 1 && posts.length > 0;
+const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+const archiveKicker = tag
+  ? [
+      tag.isMain ? "Κατηγορία" : "Θέμα",
+      totalPages > 1 && page > 1 ? `Σελίδα ${page} από ${totalPages}` : "",
+    ]
+      .filter(Boolean)
+      .join(" · ")
+  : totalPages > 1
+    ? `Σελίδα ${page} από ${totalPages}`
+    : "";
 ---
 
 <Layout title={tag?.name && tag.name + " · Jogo Bonito"}>
   <div class="flex flex-col gap-10">
     {hero && <Card post={posts[0]} hero />}
     <div>
-      <header class="mb-6 flex items-center gap-4 border-b-2 border-foreground pb-3">
+      <header class="section-rule mb-7 flex items-end gap-4 pb-3.5">
         {hero ? (
-          <h2 class="font-display text-4xl font-black tracking-tight">
+          <h2 class="font-display text-3xl font-black tracking-tight sm:text-4xl">
             Όλα τα άρθρα
           </h2>
         ) : (
-          <>
+          <div class="flex flex-col gap-1.5">
+            {archiveKicker && <span class="kicker">{archiveKicker}</span>}
             <h1 class="font-display text-4xl font-black tracking-tight md:text-5xl">
               {tag?.name ?? "Αρχείο"}
             </h1>
-            <span class="ml-auto shrink-0 text-sm font-medium text-muted-foreground">
-              {total} {total === 1 ? "άρθρο" : "άρθρα"}
-            </span>
-          </>
+          </div>
         )}
+        <span class="ml-auto shrink-0 font-display text-sm font-bold uppercase tracking-wider text-muted-foreground tabular-nums">
+          {total} {total === 1 ? "άρθρο" : "άρθρα"}
+        </span>
       </header>
-      <div class="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+      <div class="grid grid-cols-1 gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
         {posts.slice(hero ? 1 : 0).map((post, index) => (
           <Card post={post} priority={!hero && index === 0} />
         ))}

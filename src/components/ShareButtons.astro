@@ -7,7 +7,7 @@ interface Props {
 }
 const { url, title } = Astro.props;
 const buttonClassName =
-  "flex size-11 items-center justify-center rounded-full border border-border transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring";
+  "flex size-11 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-foreground/35 hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring";
 ---
 
 <div
@@ -51,7 +51,10 @@ const buttonClassName =
     type="button"
     data-copy-link
     aria-label="Αντιγραφή συνδέσμου"
-    class:list={[buttonClassName, "group cursor-pointer"]}
+    class:list={[
+      buttonClassName,
+      "group cursor-pointer data-copied:border-primary data-copied:bg-primary data-copied:text-primary-foreground",
+    ]}
   >
     <Check class="size-4 hidden group-data-copied:block" />
     <LinkHorizontal class="size-4 group-data-copied:hidden" />

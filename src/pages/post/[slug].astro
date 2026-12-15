@@ -27,13 +27,14 @@ const url = new URL("/post/" + post.id, Astro.site).href;
 ---
 
 <Layout {title} {lead} image={cover.src}>
+  <div class="reading-progress" aria-hidden="true"></div>
   <article class="flex flex-col gap-6">
     <header class="mx-auto flex w-full max-w-3xl flex-col gap-4">
       {displayTags(post)
         .slice(0, 1)
         .map((tag) => (
           <a
-            class="kicker self-start hover:underline"
+            class="kicker self-start hover:underline decoration-primary decoration-2 underline-offset-4"
             href={"/tag/" + tag.slug + "/1"}
           >
             {tag.name}
@@ -45,19 +46,24 @@ const url = new URL("/post/" + post.id, Astro.site).href;
       <p class="text-lg leading-relaxed text-muted-foreground md:text-xl">
         {lead}
       </p>
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-3 border-t border-border pt-4 text-sm text-muted-foreground">
+      <div class="flex flex-wrap items-center gap-x-2.5 gap-y-3 border-t border-border pt-4 text-sm text-muted-foreground">
         <img
           src="/nectarios.jpeg"
           width="40"
           height="40"
-          class="rounded-full"
+          class="rounded-full ring-2 ring-primary/60 ring-offset-2 ring-offset-background"
           alt="Νεκτάριος Δαργάκης"
         />
-        <span>Νεκτάριος Δαργάκης</span>
+        <span class="font-semibold text-foreground">Νεκτάριος Δαργάκης</span>
         <span aria-hidden="true">·</span>
-        <time datetime={post.data.publishedDate}>{date(post)}</time>
+        <time datetime={post.data.publishedDate} class="tabular-nums">
+          {date(post)}
+        </time>
         <span class="basis-full sm:hidden" aria-hidden="true"></span>
-        <span class="mr-auto sm:ml-2">{duration}</span>
+        <span class="hidden sm:inline" aria-hidden="true">
+          ·
+        </span>
+        <span class="mr-auto">{duration}</span>
         <ShareButtons class="sm:ml-auto" {url} {title} />
       </div>
     </header>
@@ -67,40 +73,44 @@ const url = new URL("/post/" + post.id, Astro.site).href;
       widths={[480, 768, 1120, 1600]}
       sizes="(min-width:1152px) 1120px,100vw"
       priority
-      class="mx-auto aspect-video w-full max-w-[70rem] object-cover"
+      class="mx-auto aspect-video w-full max-w-[70rem] object-cover dark:ring-1 dark:ring-white/10"
     />
     <div class="mx-auto w-full max-w-3xl">
       <div class="prose prose-slate max-w-none dark:prose-invert">
         <Content />
       </div>
-      <div class="mt-8 flex flex-wrap gap-2">
-        {displayTags(post).map((tag, i) => (
-          <a
-            href={"/tag/" + tag.slug + "/1"}
-            class:list={[
-              "inline-flex min-h-10 items-center rounded-md px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-ring",
-              i === 0
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground",
-            ]}
-          >
-            {tag.name}
-          </a>
-        ))}
-      </div>
-      <div class="mt-8 flex items-center gap-3">
-        <span class="text-sm font-medium text-muted-foreground">
-          Κοινοποίηση:
-        </span>
-        <ShareButtons {url} {title} />
+      <div class="mt-10 flex flex-col gap-6 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex flex-wrap gap-2">
+          {displayTags(post).map((tag, i) => (
+            <a
+              href={"/tag/" + tag.slug + "/1"}
+              class:list={[
+                "inline-flex min-h-10 items-center rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                i === 0
+                  ? "bg-primary text-primary-foreground hover:bg-primary/85"
+                  : "border border-border bg-muted/60 text-foreground/80 hover:border-foreground/30 hover:bg-accent",
+              ]}
+            >
+              {tag.name}
+            </a>
+          ))}
+        </div>
+        <div class="flex shrink-0 items-center gap-3">
+          <span class="text-sm font-medium text-muted-foreground">
+            Κοινοποίηση:
+          </span>
+          <ShareButtons {url} {title} />
+        </div>
       </div>
     </div>
     {recommendations.length > 0 && (
-      <section class="mt-6 border-t border-border pt-8">
-        <h2 class="mb-6 font-display text-2xl font-extrabold tracking-tight">
-          Σχετικά άρθρα
-        </h2>
-        <div class="grid grid-cols-1 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+      <section class="mt-8 pt-4">
+        <header class="section-rule mb-7 pb-3.5">
+          <h2 class="font-display text-3xl font-black tracking-tight">
+            Σχετικά άρθρα
+          </h2>
+        </header>
+        <div class="grid grid-cols-1 gap-x-7 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
           {recommendations.map((p) => (
             <Card post={p} />
           ))}
